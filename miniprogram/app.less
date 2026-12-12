@@ -1,0 +1,228 @@
+/**app.wxss**/
+.container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 200rpx 0;
+  box-sizing: border-box;
+  /* 背景色设为透明，避免挡住页面底部的全屏背景图 */
+  background: transparent;
+}
+
+/* ===== 毛玻璃卡片（首页 / 炒菜机台共用） ===== */
+/* 半透明白底 + 背景模糊 + 一圈极细白描边，
+   叠在校园背景图上既通透，又能保证卡片里的文字清晰可读 */
+.glass-card {
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1rpx solid rgba(255, 255, 255, 0.7);
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 28rpx rgba(15, 23, 42, 0.08);
+}
+
+/* ===== 实时库存与缺货预警折叠栏（首页 / 炒菜机台共用） ===== */
+/* 放在 app.less 里，两个页面只用一份样式，避免重复维护 */
+.stock-card {
+  margin-top: 32rpx;
+  overflow: hidden;
+}
+
+.stock-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 28rpx;
+}
+
+.stock-head-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.stock-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.stock-subtitle {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 有食材告急时，折叠栏的说明文字也变红 */
+.stock-subtitle-warning {
+  color: #fa5151;
+  font-weight: 600;
+}
+
+.stock-arrow {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+
+.stock-body {
+  padding: 0 28rpx 24rpx;
+  border-top: 2rpx solid #f5f6f7;
+}
+
+/* 一条库存记录：左边名称，右边余量 */
+.stock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 14rpx;
+  padding: 18rpx 20rpx;
+  background: #f8faf9;
+  border: 2rpx solid transparent;
+  border-radius: 12rpx;
+}
+
+/* 低于安全线：浅红底 + 红描边，和绿色的正常库存形成对比 */
+.stock-row-low {
+  background: #fff5f5;
+  border-color: #ffd6d6;
+}
+
+.stock-left {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+}
+
+.stock-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.stock-row-low .stock-name {
+  color: #d93026;
+}
+
+.stock-warn {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #fa5151;
+}
+
+.stock-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+/* 正常余量用绿色，告急余量用红色 */
+.stock-amount {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #07c160;
+}
+
+.stock-amount-low {
+  color: #fa5151;
+}
+
+.stock-safe {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #bbb;
+}
+
+.stock-row-low .stock-safe {
+  color: #d9a0a0;
+}
+
+.stock-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+}
+
+.stock-footer-tip {
+  flex: 1;
+  min-width: 0;
+  font-size: 20rpx;
+  color: #bbb;
+}
+
+/* 库存栏右下角的小按钮组：复制 + 重置 */
+.stock-footer-actions {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.stock-footer-actions .stock-reset-btn {
+  margin-left: 12rpx;
+}
+
+/* 小号「重置演示库存」按钮，方便现场反复演示 */
+.stock-reset-btn {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 8rpx 20rpx;
+  background: rgba(250, 81, 81, 0.08);
+  border-radius: 24rpx;
+  font-size: 22rpx;
+  color: #fa5151;
+}
+
+/* ===== 复制小按钮（首页 / 炒菜机台共用） ===== */
+.copy-btn {
+  flex-shrink: 0;
+  padding: 8rpx 20rpx;
+  background: rgba(7, 193, 96, 0.1);
+  border-radius: 24rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  line-height: 1.5;
+  color: #07c160;
+}
+
+/* 深色 JSON 代码块里的复制按钮：换成浅色，保证看得清 */
+.copy-btn-dark {
+  background: rgba(255, 255, 255, 0.14);
+  color: #b7f5c9;
+}
+
+/* ===== 微信原生反馈入口（首页 / 炒菜机台共用） ===== */
+.feedback-wrap {
+  display: flex;
+  justify-content: center;
+  margin-top: 56rpx;
+}
+
+.feedback-btn {
+  display: inline-block;
+  width: auto;
+  height: 60rpx;
+  margin: 0;
+  padding: 0 30rpx;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.55);
+  border: 1rpx solid rgba(255, 255, 255, 0.75);
+  border-radius: 30rpx;
+  font-size: 22rpx;
+  line-height: 58rpx;
+  color: #8a94a3;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.feedback-btn::after {
+  border: none;
+}

@@ -1,0 +1,2001 @@
+/**robot.less 炒菜机器人协作看板样式：与首页保持统一的卡片风格**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* 页面底色透明，让最底层的全屏背景图透出来 */
+  background: transparent;
+}
+
+/* ===== 全屏背景图与柔和遮罩（与首页同一套做法） ===== */
+/* 背景图用 image 组件固定铺满屏幕，z-index 设为负数沉到所有内容下方 */
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+}
+
+/* 遮罩从顶部的微透明白渐变到尾部的接近实白，
+   既保留校园背景的氛围，又保证深色文字清晰不刺眼 */
+.page-bg-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(248, 250, 252, 0.82) 100%);
+  /* 遮罩只负责视觉，不拦截页面上的点击 */
+  pointer-events: none;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+  background: transparent;
+}
+
+/* 页面主体：左右各留 32rpx 内边距 */
+.page {
+  width: 100%;
+  padding: 40rpx 32rpx 80rpx;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+/* ===== 顶部标题区域：工业遥测台定位 ===== */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 18rpx 8rpx 4rpx;
+  box-sizing: border-box;
+}
+
+.header-eyebrow {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #0F766E;
+}
+
+.header-title {
+  margin-top: 10rpx;
+  font-size: 46rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: #14261F;
+}
+
+.header-desc {
+  width: 100%;
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #64748B;
+}
+
+/* ===== 工业级设备遥测仪表卡片 ===== */
+.telemetry-card {
+  position: relative;
+  margin-top: 24rpx;
+  padding: 28rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: linear-gradient(160deg, #0F172A 0%, #111C31 58%, #0B1220 100%);
+  border: 1rpx solid rgba(148, 163, 184, 0.16);
+  border-radius: 28rpx;
+  box-shadow: 0 22rpx 48rpx rgba(2, 6, 23, 0.34);
+  color: #E2E8F0;
+}
+
+/* 右上角柔光：深色卡片上的一点绿色纵深 */
+.telemetry-card::after {
+  content: '';
+  position: absolute;
+  top: -160rpx;
+  right: -120rpx;
+  width: 420rpx;
+  height: 420rpx;
+  background: radial-gradient(circle, rgba(52, 211, 153, 0.14) 0%, rgba(52, 211, 153, 0) 68%);
+  pointer-events: none;
+}
+
+.telemetry-head {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.telemetry-device {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 状态指示灯：待机翡翠绿 / 运行琥珀 / 急停红 */
+.telemetry-light {
+  flex-shrink: 0;
+  width: 14rpx;
+  height: 14rpx;
+  margin-right: 14rpx;
+  border-radius: 50%;
+}
+
+.telemetry-light-green {
+  background: #34D399;
+  box-shadow: 0 0 0 6rpx rgba(52, 211, 153, 0.10), 0 0 16rpx rgba(52, 211, 153, 0.75);
+}
+
+.telemetry-light-amber {
+  background: #FBBF24;
+  box-shadow: 0 0 0 6rpx rgba(251, 191, 36, 0.12), 0 0 18rpx rgba(251, 191, 36, 0.80);
+  animation: telemetry-pulse 1.15s ease-in-out infinite;
+}
+
+.telemetry-light-red {
+  background: #F87171;
+  box-shadow: 0 0 0 6rpx rgba(248, 113, 113, 0.12), 0 0 18rpx rgba(248, 113, 113, 0.80);
+}
+
+@keyframes telemetry-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.78);
+  }
+}
+
+.telemetry-device-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.telemetry-name {
+  font-size: 28rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: #F8FAFC;
+}
+
+.telemetry-code {
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  letter-spacing: 1rpx;
+  color: #64748B;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.telemetry-head-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 14rpx;
+}
+
+/* 连续排产时在设备栏显示队列进度 */
+.telemetry-queue-chip {
+  margin-right: 10rpx;
+  padding: 6rpx 12rpx;
+  background: rgba(251, 191, 36, 0.12);
+  border: 1rpx solid rgba(251, 191, 36, 0.30);
+  border-radius: 16rpx;
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #FCD34D;
+  white-space: nowrap;
+}
+
+.telemetry-scan {
+  padding: 8rpx 18rpx;
+  background: rgba(52, 211, 153, 0.10);
+  border: 1rpx solid rgba(52, 211, 153, 0.28);
+  border-radius: 22rpx;
+  font-size: 21rpx;
+  font-weight: 600;
+  color: #6EE7B7;
+  white-space: nowrap;
+}
+
+/* 主区：左边大号锅温，右边功率 / 转速 / 安全阈值 */
+.telemetry-main {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  margin-top: 28rpx;
+}
+
+.telemetry-temp {
+  flex: 1;
+  min-width: 0;
+}
+
+.telemetry-label {
+  display: flex;
+  align-items: center;
+  font-size: 20rpx;
+  letter-spacing: 2rpx;
+  color: #94A3B8;
+}
+
+.telemetry-label-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 8rpx;
+  background: #34D399;
+  border-radius: 50%;
+  box-shadow: 0 0 10rpx rgba(52, 211, 153, 0.80);
+}
+
+.telemetry-temp-value {
+  margin-top: 6rpx;
+  font-size: 104rpx;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -2rpx;
+  color: #F8FAFC;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 接近安全上限时，大号温度变成警示红 */
+.telemetry-temp-hot {
+  color: #F87171;
+  text-shadow: 0 0 26rpx rgba(248, 113, 113, 0.45);
+}
+
+.telemetry-temp-unit {
+  margin-left: 8rpx;
+  font-size: 28rpx;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: #94A3B8;
+}
+
+.telemetry-temp-target {
+  display: flex;
+  align-items: center;
+  margin-top: 14rpx;
+}
+
+.telemetry-target-chip {
+  padding: 5rpx 12rpx;
+  background: rgba(148, 163, 184, 0.10);
+  border: 1rpx solid rgba(148, 163, 184, 0.18);
+  border-radius: 10rpx;
+  font-size: 19rpx;
+  color: #CBD5E1;
+  white-space: nowrap;
+}
+
+.telemetry-diff {
+  margin-left: 8rpx;
+  padding: 5rpx 12rpx;
+  background: rgba(251, 191, 36, 0.12);
+  border-radius: 10rpx;
+  font-size: 19rpx;
+  font-weight: 700;
+  color: #FCD34D;
+  white-space: nowrap;
+}
+
+.telemetry-diff-ok {
+  background: rgba(52, 211, 153, 0.12);
+  color: #6EE7B7;
+}
+
+.telemetry-side {
+  flex-shrink: 0;
+  width: 224rpx;
+  margin-left: 18rpx;
+}
+
+.telemetry-side-item {
+  padding: 12rpx 14rpx;
+  background: rgba(15, 23, 42, 0.62);
+  border: 1rpx solid rgba(148, 163, 184, 0.13);
+  border-radius: 14rpx;
+}
+
+.telemetry-side-item + .telemetry-side-item {
+  margin-top: 10rpx;
+}
+
+.telemetry-side-label {
+  display: flex;
+  align-items: center;
+  font-size: 19rpx;
+  color: #94A3B8;
+  white-space: nowrap;
+}
+
+.side-light {
+  width: 9rpx;
+  height: 9rpx;
+  margin-right: 8rpx;
+  background: #475569;
+  border-radius: 50%;
+}
+
+.side-light-amber.side-light-on {
+  background: #FBBF24;
+  box-shadow: 0 0 10rpx rgba(251, 191, 36, 0.75);
+}
+
+.side-light-green.side-light-on {
+  background: #34D399;
+  box-shadow: 0 0 10rpx rgba(52, 211, 153, 0.75);
+}
+
+.telemetry-side-value {
+  margin-top: 4rpx;
+  font-size: 32rpx;
+  font-weight: 800;
+  line-height: 1.2;
+  color: #F8FAFC;
+  font-variant-numeric: tabular-nums;
+}
+
+.telemetry-side-unit {
+  margin-left: 4rpx;
+  font-size: 18rpx;
+  font-weight: 500;
+  color: #64748B;
+}
+
+.telemetry-side-safety {
+  padding-bottom: 10rpx;
+}
+
+.telemetry-safety-track {
+  height: 10rpx;
+  margin-top: 10rpx;
+  background: rgba(148, 163, 184, 0.18);
+  border-radius: 5rpx;
+  overflow: hidden;
+}
+
+.telemetry-safety-fill {
+  height: 100%;
+  border-radius: 5rpx;
+  background: linear-gradient(90deg, #10B981, #34D399);
+  transition: width 0.3s ease;
+}
+
+.telemetry-safety-warn {
+  background: linear-gradient(90deg, #F59E0B, #FBBF24);
+}
+
+.telemetry-safety-danger {
+  background: linear-gradient(90deg, #F97316, #EF4444);
+}
+
+.telemetry-safety-text {
+  margin-top: 6rpx;
+  font-size: 17rpx;
+  color: #64748B;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 本锅进度 */
+.telemetry-progress {
+  position: relative;
+  z-index: 1;
+  margin-top: 24rpx;
+  padding-top: 20rpx;
+  border-top: 1rpx solid rgba(148, 163, 184, 0.12);
+}
+
+.telemetry-progress-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.telemetry-progress-label {
+  font-size: 20rpx;
+  letter-spacing: 1rpx;
+  color: #94A3B8;
+}
+
+.telemetry-progress-value {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #6EE7B7;
+}
+
+.telemetry-progress-track {
+  height: 10rpx;
+  margin-top: 10rpx;
+  background: rgba(148, 163, 184, 0.16);
+  border-radius: 5rpx;
+  overflow: hidden;
+}
+
+.telemetry-progress-fill {
+  height: 100%;
+  border-radius: 5rpx;
+  background: linear-gradient(90deg, #34D399, #A7F3D0);
+  transition: width 0.3s ease;
+}
+
+.telemetry-step-text {
+  margin-top: 10rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #94A3B8;
+}
+
+/* 仪表卡内常驻急停按钮：运行中始终可见 */
+.telemetry-stop {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 72rpx;
+  margin: 18rpx 0 0;
+  padding: 0 20rpx;
+  box-sizing: border-box;
+  background: rgba(248, 113, 113, 0.12);
+  border: 1rpx solid rgba(248, 113, 113, 0.42);
+  border-radius: 16rpx;
+  color: #FCA5A5;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 70rpx;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.telemetry-stop::after {
+  border: none;
+}
+
+/* ===== 卡片下方的锅温遥测曲线 ===== */
+.chart-card {
+  position: relative;
+  margin-top: 16rpx;
+  padding: 24rpx 24rpx 18rpx;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #0F172A;
+  border: 1rpx solid rgba(148, 163, 184, 0.14);
+  border-radius: 24rpx;
+  box-shadow: 0 16rpx 36rpx rgba(2, 6, 23, 0.28);
+  color: #E2E8F0;
+}
+
+.chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.chart-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.chart-title {
+  font-size: 26rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: #F8FAFC;
+}
+
+.chart-subtitle {
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: #64748B;
+}
+
+.chart-live {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  margin-left: 16rpx;
+  padding: 6rpx 14rpx;
+  background: rgba(148, 163, 184, 0.10);
+  border-radius: 18rpx;
+  font-size: 18rpx;
+  font-weight: 600;
+  letter-spacing: 2rpx;
+  color: #94A3B8;
+}
+
+.chart-live-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 8rpx;
+  background: #64748B;
+  border-radius: 50%;
+}
+
+.chart-live-on {
+  background: rgba(52, 211, 153, 0.12);
+  color: #6EE7B7;
+}
+
+.chart-live-on .chart-live-dot {
+  background: #34D399;
+  box-shadow: 0 0 10rpx rgba(52, 211, 153, 0.80);
+  animation: telemetry-pulse 1.2s ease-in-out infinite;
+}
+
+.temp-chart {
+  display: block;
+  width: 100%;
+  height: 300rpx;
+  margin-top: 16rpx;
+}
+
+.chart-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6rpx;
+  font-size: 18rpx;
+  color: #64748B;
+}
+
+/* ===== 炒前机电四项自检 ===== */
+.selfcheck-card {
+  margin-top: 16rpx;
+  padding: 24rpx 26rpx;
+  box-sizing: border-box;
+  background: #0F172A;
+  border: 1rpx solid rgba(52, 211, 153, 0.18);
+  border-radius: 24rpx;
+  box-shadow: 0 16rpx 36rpx rgba(2, 6, 23, 0.26);
+}
+
+.selfcheck-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.selfcheck-title-wrap {
+  display: flex;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+}
+
+.selfcheck-beacon {
+  flex-shrink: 0;
+  width: 16rpx;
+  height: 16rpx;
+  margin-top: 8rpx;
+  margin-right: 14rpx;
+  background: #FBBF24;
+  border-radius: 50%;
+  box-shadow: 0 0 0 8rpx rgba(251, 191, 36, 0.10), 0 0 18rpx rgba(251, 191, 36, 0.60);
+  animation: telemetry-pulse 1s ease-in-out infinite;
+}
+
+.selfcheck-beacon-ok {
+  background: #34D399;
+  box-shadow: 0 0 0 8rpx rgba(52, 211, 153, 0.10), 0 0 18rpx rgba(52, 211, 153, 0.60);
+  animation: none;
+}
+
+.selfcheck-title-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.selfcheck-title {
+  font-size: 27rpx;
+  font-weight: 800;
+  color: #F8FAFC;
+}
+
+.selfcheck-subtitle {
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: #64748B;
+}
+
+.selfcheck-status {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 6rpx 14rpx;
+  background: rgba(251, 191, 36, 0.12);
+  border-radius: 16rpx;
+  font-size: 19rpx;
+  font-weight: 700;
+  color: #FCD34D;
+  white-space: nowrap;
+}
+
+.selfcheck-status-ok {
+  background: rgba(52, 211, 153, 0.12);
+  color: #6EE7B7;
+}
+
+.selfcheck-list {
+  margin-top: 18rpx;
+}
+
+.selfcheck-item {
+  display: flex;
+  align-items: center;
+  padding: 12rpx 14rpx;
+  background: rgba(148, 163, 184, 0.05);
+  border-radius: 12rpx;
+  transition: background 0.2s ease;
+}
+
+.selfcheck-item + .selfcheck-item {
+  margin-top: 8rpx;
+}
+
+.selfcheck-light {
+  flex-shrink: 0;
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 12rpx;
+  background: #334155;
+  border-radius: 50%;
+}
+
+.selfcheck-item-active {
+  background: rgba(251, 191, 36, 0.08);
+}
+
+.selfcheck-item-active .selfcheck-light {
+  background: #FBBF24;
+  box-shadow: 0 0 12rpx rgba(251, 191, 36, 0.80);
+  animation: telemetry-pulse 0.9s ease-in-out infinite;
+}
+
+.selfcheck-item-done {
+  background: rgba(52, 211, 153, 0.07);
+}
+
+.selfcheck-item-done .selfcheck-light {
+  background: #34D399;
+  box-shadow: 0 0 10rpx rgba(52, 211, 153, 0.70);
+}
+
+.selfcheck-no {
+  flex-shrink: 0;
+  width: 32rpx;
+  font-size: 20rpx;
+  color: #64748B;
+}
+
+.selfcheck-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 22rpx;
+  color: #CBD5E1;
+}
+
+.selfcheck-result {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.selfcheck-item-active .selfcheck-result {
+  color: #FCD34D;
+}
+
+.selfcheck-item-done .selfcheck-result {
+  color: #6EE7B7;
+}
+
+.selfcheck-foot {
+  margin-top: 14rpx;
+  font-size: 19rpx;
+  color: #64748B;
+  text-align: center;
+}
+
+/* ===== 工艺步骤时间轴 ===== */
+.timeline-card {
+  margin-top: 16rpx;
+  padding: 26rpx 26rpx 18rpx;
+}
+
+.timeline-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.timeline-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.timeline-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #14261F;
+}
+
+.timeline-subtitle {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #7A8A81;
+}
+
+.timeline-badge {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 6rpx 16rpx;
+  background: rgba(100, 116, 139, 0.10);
+  border-radius: 18rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #64748B;
+  white-space: nowrap;
+}
+
+.timeline-badge-live {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.timeline-badge-done {
+  background: rgba(16, 185, 129, 0.10);
+  color: #059669;
+}
+
+.timeline-list {
+  margin-top: 20rpx;
+}
+
+.timeline-item {
+  display: flex;
+  align-items: stretch;
+}
+
+.timeline-node {
+  flex-shrink: 0;
+  width: 44rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.timeline-dot {
+  position: relative;
+  width: 34rpx;
+  height: 34rpx;
+  background: #E2E8E0;
+  border-radius: 50%;
+  font-size: 20rpx;
+  line-height: 34rpx;
+  color: #94A3B8;
+  text-align: center;
+}
+
+.timeline-line {
+  flex: 1;
+  width: 2rpx;
+  min-height: 24rpx;
+  background: #E2E8E0;
+}
+
+.timeline-line-done {
+  background: #34D399;
+}
+
+.timeline-item-done .timeline-dot {
+  background: #10B981;
+  color: #ffffff;
+}
+
+.timeline-item-active .timeline-dot {
+  background: #10B981;
+  color: #ffffff;
+  box-shadow: 0 0 0 8rpx rgba(16, 185, 129, 0.12);
+}
+
+/* 当前步骤的绿色扩散脉冲 */
+.timeline-pulse {
+  position: absolute;
+  top: -6rpx;
+  left: -6rpx;
+  right: -6rpx;
+  bottom: -6rpx;
+  border: 2rpx solid rgba(16, 185, 129, 0.50);
+  border-radius: 50%;
+  animation: timeline-pulse 1.5s ease-out infinite;
+}
+
+@keyframes timeline-pulse {
+  0% {
+    transform: scale(0.7);
+    opacity: 0.9;
+  }
+  70% {
+    transform: scale(1.25);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.timeline-body {
+  flex: 1;
+  min-width: 0;
+  padding: 0 0 22rpx 14rpx;
+}
+
+.timeline-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.timeline-step-no {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #94A3B8;
+}
+
+.timeline-step-state {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  font-size: 19rpx;
+  color: #94A3B8;
+}
+
+.timeline-step-text {
+  margin-top: 4rpx;
+  font-size: 25rpx;
+  line-height: 1.5;
+  color: #8A9990;
+}
+
+.timeline-step-meta {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  color: #A9B5AE;
+}
+
+.timeline-item-done .timeline-step-text {
+  color: #3F5148;
+}
+
+.timeline-item-done .timeline-step-state {
+  color: #059669;
+}
+
+.timeline-item-active .timeline-step-no,
+.timeline-item-active .timeline-step-state {
+  color: #059669;
+}
+
+.timeline-item-active .timeline-step-state {
+  font-weight: 700;
+}
+
+.timeline-item-active .timeline-step-text {
+  color: #0D4A3A;
+  font-weight: 700;
+}
+
+.timeline-item-active .timeline-step-meta {
+  color: #3F8F6F;
+}
+
+/* ===== 标准数字菜谱 ===== */
+.recipe-section {
+  margin-top: 40rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.recipe-tip {
+  margin-top: 8rpx;
+  margin-bottom: 20rpx;
+  font-size: 24rpx;
+  color: #bbb;
+}
+
+/* ===== AI 菜谱数字化翻译官 ===== */
+.ai-card {
+  margin-bottom: 24rpx;
+  /* 保留一条浅绿色描边，和普通菜谱卡片区分开 */
+  border-color: #d9f2e4;
+  overflow: hidden;
+}
+
+/* 卡片头部：半透明浅绿渐变，透过毛玻璃底还能看到一点背景 */
+.ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 26rpx 28rpx;
+  background: linear-gradient(135deg, rgba(240, 255, 246, 0.9), rgba(245, 249, 255, 0.9));
+}
+
+.ai-head-left {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-logo {
+  flex-shrink: 0;
+  width: 76rpx;
+  height: 76rpx;
+  margin-right: 18rpx;
+  background: #ffffff;
+  border-radius: 18rpx;
+  font-size: 40rpx;
+  line-height: 76rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 10rpx rgba(7, 193, 96, 0.12);
+}
+
+.ai-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-title {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.ai-subtitle {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+.ai-arrow {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+
+.ai-body {
+  padding: 0 28rpx 28rpx;
+  border-top: 2rpx solid #f0f4f2;
+}
+
+/* 输入方式标题行：左边标题，右边「一键填入示例口语」 */
+.ai-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 24rpx;
+}
+
+.ai-label {
+  margin-top: 24rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.ai-label-row .ai-label {
+  margin-top: 0;
+}
+
+.ai-label-gap {
+  margin-top: 28rpx;
+}
+
+.ai-example-btn {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 8rpx 18rpx;
+  background: rgba(7, 193, 96, 0.1);
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+
+.ai-textarea {
+  width: 100%;
+  min-height: 140rpx;
+  margin-top: 14rpx;
+  padding: 20rpx;
+  box-sizing: border-box;
+  background: #f7f8fa;
+  border-radius: 14rpx;
+  font-size: 26rpx;
+  line-height: 1.6;
+  color: #333;
+}
+
+.ai-placeholder {
+  color: #bbb;
+}
+
+/* 拍照 / 选图区域 */
+.ai-image-row {
+  display: flex;
+  align-items: center;
+  margin-top: 14rpx;
+}
+
+.ai-upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 150rpx;
+  height: 120rpx;
+  background: #f7f8fa;
+  border: 2rpx dashed #d9dde2;
+  border-radius: 14rpx;
+}
+
+.ai-upload-icon {
+  font-size: 36rpx;
+}
+
+.ai-upload-text {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #888;
+}
+
+.ai-image-preview {
+  position: relative;
+  flex-shrink: 0;
+  width: 150rpx;
+  height: 120rpx;
+}
+
+.ai-image {
+  width: 100%;
+  height: 100%;
+  border-radius: 14rpx;
+}
+
+/* 图片右上角的删除按钮 */
+.ai-image-remove {
+  position: absolute;
+  top: -12rpx;
+  right: -12rpx;
+  width: 40rpx;
+  height: 40rpx;
+  line-height: 36rpx;
+  text-align: center;
+  background: #fa5151;
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 28rpx;
+}
+
+.ai-upload-tip {
+  flex: 1;
+  margin-left: 18rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #bbb;
+}
+
+/* AI 翻译按钮 */
+.ai-generate-btn {
+  width: 100%;
+  height: 88rpx;
+  margin-top: 24rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 88rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  box-shadow: 0 8rpx 18rpx rgba(7, 193, 96, 0.24);
+}
+
+.ai-generate-btn::after {
+  border: none;
+}
+
+/* 加载中或安全校验未通过时，按钮统一置灰 */
+.ai-generate-btn.ai-btn-disabled,
+.ai-save-btn.ai-btn-disabled {
+  background: #c8c9cc;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+/* AI 生成结果区域 */
+.ai-result {
+  margin-top: 28rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx dashed #eef0f2;
+}
+
+.ai-result-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.ai-result-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.ai-dish-name {
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+.ai-dish-meta {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+.ai-safe-tag,
+.ai-unsafe-tag {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 8rpx 18rpx;
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.ai-safe-tag {
+  color: #07c160;
+  background: rgba(7, 193, 96, 0.12);
+}
+
+.ai-unsafe-tag {
+  color: #fa5151;
+  background: rgba(250, 81, 81, 0.1);
+}
+
+.ai-check-title {
+  margin-top: 22rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.ai-check-desc {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 每一步的参数卡片 */
+.ai-step-list {
+  margin-top: 16rpx;
+}
+
+.ai-step-card {
+  margin-bottom: 16rpx;
+  padding: 20rpx;
+  background: #f8f9fb;
+  border-radius: 14rpx;
+}
+
+.ai-step-title-row {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* 步骤序号小圆点 */
+.ai-step-index {
+  flex-shrink: 0;
+  width: 36rpx;
+  height: 36rpx;
+  margin-right: 12rpx;
+  background: #07c160;
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 20rpx;
+  line-height: 36rpx;
+  text-align: center;
+}
+
+.ai-step-action {
+  flex: 1;
+  min-width: 0;
+  font-size: 26rpx;
+  line-height: 1.5;
+  color: #333;
+}
+
+/* 四个参数两列排布，手机上也能看清 */
+.ai-step-params {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 14rpx -8rpx 0;
+}
+
+.ai-param {
+  width: 50%;
+  margin-bottom: 12rpx;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+}
+
+.ai-param-label {
+  display: block;
+  font-size: 22rpx;
+  color: #999;
+}
+
+.ai-param-input {
+  width: 100%;
+  height: 60rpx;
+  margin-top: 8rpx;
+  padding: 0 14rpx;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 2rpx solid #e8ebee;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  color: #333;
+}
+
+/* 超过安全红线的输入框：红色描边提醒 */
+.ai-param-danger {
+  border-color: #fa5151;
+  color: #fa5151;
+  background: #fff6f6;
+}
+
+.ai-param-static {
+  display: block;
+  height: 60rpx;
+  margin-top: 8rpx;
+  padding: 0 14rpx;
+  box-sizing: border-box;
+  background: #ffffff;
+  border: 2rpx solid #f0f0f0;
+  border-radius: 10rpx;
+  font-size: 26rpx;
+  line-height: 56rpx;
+  color: #888;
+}
+
+.ai-step-oil {
+  margin-top: 4rpx;
+  font-size: 22rpx;
+  color: #999;
+}
+
+/* 安全校验通过：浅绿提示框 */
+.ai-safe-box {
+  margin-top: 20rpx;
+  padding: 20rpx 22rpx;
+  background: #f2fff8;
+  border: 2rpx solid #c9f2dc;
+  border-radius: 14rpx;
+}
+
+.ai-safe-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #07a651;
+}
+
+.ai-safe-tip {
+  margin-top: 10rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #5f9f7c;
+}
+
+/* 安全红线超限：浅红提示框，逐条列出原因 */
+.ai-unsafe-box {
+  margin-top: 20rpx;
+  padding: 20rpx 22rpx;
+  background: #fff5f5;
+  border: 2rpx solid #ffd6d6;
+  border-radius: 14rpx;
+}
+
+.ai-unsafe-title {
+  font-size: 26rpx;
+  font-weight: bold;
+  color: #fa5151;
+}
+
+.ai-issue-item {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #d93026;
+}
+
+.ai-unsafe-tip {
+  margin-top: 14rpx;
+  font-size: 22rpx;
+  line-height: 1.6;
+  color: #b86b66;
+}
+
+/* 复用深色 JSON 代码块，只补一点上边距 */
+.ai-json-box {
+  margin-top: 20rpx;
+}
+
+/* 保存到菜谱库按钮 */
+.ai-save-btn {
+  width: 100%;
+  height: 88rpx;
+  margin-top: 24rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 600;
+  line-height: 88rpx;
+  text-align: center;
+  border-radius: 14rpx;
+  box-shadow: 0 8rpx 18rpx rgba(7, 193, 96, 0.24);
+}
+
+.ai-save-btn::after {
+  border: none;
+}
+
+.ai-save-lock {
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 22rpx;
+  color: #fa5151;
+}
+
+.recipe-card {
+  margin-bottom: 20rpx;
+  padding: 24rpx 28rpx;
+}
+
+/* 选中后的菜谱卡片：绿色描边 + 半透明浅绿底，保持毛玻璃的通透感 */
+.recipe-selected {
+  border-color: rgba(7, 193, 96, 0.8);
+  background: rgba(240, 255, 247, 0.88);
+}
+
+.recipe-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.recipe-title-wrap {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+/* 用 emoji 充当菜谱图标，避免引用本地图片 */
+.recipe-emoji {
+  flex-shrink: 0;
+  width: 72rpx;
+  height: 72rpx;
+  margin-right: 20rpx;
+  background: #f5f6f7;
+  border-radius: 16rpx;
+  font-size: 40rpx;
+  line-height: 72rpx;
+  text-align: center;
+}
+
+.recipe-title-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 菜谱卡片右侧操作区：加入队列 + 选中/展开状态 */
+.recipe-head-right {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 12rpx;
+}
+
+.recipe-queue-btn {
+  margin-right: 12rpx;
+  padding: 6rpx 14rpx;
+  background: rgba(13, 74, 58, 0.08);
+  border: 1rpx solid rgba(13, 74, 58, 0.16);
+  border-radius: 16rpx;
+  font-size: 19rpx;
+  font-weight: 700;
+  color: #0D4A3A;
+  white-space: nowrap;
+}
+
+/* 设备运行时队列按钮不可用 */
+.recipe-queue-btn-disabled {
+  opacity: 0.4;
+}
+
+.recipe-name {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+/* 菜名和 AI 小标签排一行 */
+.recipe-name-row {
+  display: flex;
+  align-items: center;
+}
+
+.recipe-ai-tag {
+  flex-shrink: 0;
+  margin-left: 10rpx;
+  padding: 2rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #ffffff;
+  background: linear-gradient(90deg, #07c160, #33c9a3);
+}
+
+.recipe-desc {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 「已选中」绿色小标签 */
+.selected-tag {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 8rpx 18rpx;
+  background: rgba(7, 193, 96, 0.12);
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+
+.expand-tag {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 24rpx;
+  color: #bbb;
+}
+
+/* 右侧操作区里的状态标签由队列按钮统一控制间距 */
+.recipe-head-right .selected-tag,
+.recipe-head-right .expand-tag {
+  margin-left: 0;
+}
+
+/* 展开后的参数预览区域 */
+.recipe-detail {
+  margin-top: 24rpx;
+  padding-top: 24rpx;
+  border-top: 2rpx solid #f0f0f0;
+}
+
+/* 标准化参数：三列小卡片排布 */
+.param-grid {
+  display: flex;
+  flex-wrap: wrap;
+  margin: -8rpx;
+}
+
+.param-item {
+  display: flex;
+  flex-direction: column;
+  width: calc(33.333% - 16rpx);
+  margin: 8rpx;
+  padding: 16rpx;
+  box-sizing: border-box;
+  background: #f7f8fa;
+  border-radius: 12rpx;
+}
+
+.param-label {
+  font-size: 22rpx;
+  color: #999;
+}
+
+.param-value {
+  margin-top: 8rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* 逐步执行参数：每一步一小块，火力、温度、时长、油盐排成标签 */
+.step-param-box {
+  margin-top: 22rpx;
+}
+
+.step-param-title {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+.step-param-item {
+  margin-top: 12rpx;
+  padding: 18rpx 20rpx;
+  background: #f7f8fa;
+  border-radius: 12rpx;
+}
+
+.step-param-head {
+  display: flex;
+  align-items: flex-start;
+}
+
+/* 步骤序号小圆点：和 AI 步骤卡片保持一致 */
+.step-param-index {
+  flex-shrink: 0;
+  width: 34rpx;
+  height: 34rpx;
+  margin-right: 12rpx;
+  background: #07c160;
+  color: #ffffff;
+  border-radius: 50%;
+  font-size: 20rpx;
+  line-height: 34rpx;
+  text-align: center;
+}
+
+.step-param-action {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  line-height: 1.5;
+  color: #333;
+}
+
+.step-param-values {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10rpx;
+}
+
+/* 每个参数一个小白标签，数量多时自动换行 */
+.step-param-value {
+  margin: 6rpx 12rpx 0 0;
+  padding: 4rpx 12rpx;
+  background: #ffffff;
+  border-radius: 10rpx;
+  font-size: 21rpx;
+  color: #666;
+}
+
+/* 标准食材消耗清单：出锅时按这份清单自动扣库存 */
+.consume-box {
+  margin-top: 20rpx;
+  padding: 18rpx 20rpx;
+  background: #f2fff8;
+  border: 2rpx solid #d6f5e5;
+  border-radius: 12rpx;
+}
+
+.consume-title {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #07a651;
+}
+
+/* 食材用小圆角标签横向排列，数量多时自动换行 */
+.consume-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 8rpx;
+}
+
+.consume-item {
+  margin: 8rpx 12rpx 0 0;
+  padding: 6rpx 16rpx;
+  background: #ffffff;
+  border-radius: 16rpx;
+  font-size: 22rpx;
+  color: #333;
+}
+
+/* JSON 预览的展开 / 收起按钮行 */
+.json-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 20rpx;
+  padding: 20rpx 24rpx;
+  background: #f7f8fa;
+  border-radius: 12rpx;
+}.json-toggle-label {
+  font-size: 26rpx;
+  color: #333;
+}
+
+.json-toggle-action {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+
+/* 深色代码块，模拟开发者查看标准 JSON 数据 */
+.json-box {
+  margin-top: 12rpx;
+  padding: 20rpx 24rpx;
+  background: #1f2430;
+  border-radius: 12rpx;
+}
+
+/* JSON 代码块顶部：标题 + 复制按钮 */
+.json-box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12rpx;
+}
+
+.json-box-title {
+  font-size: 22rpx;
+  color: #8b97a8;
+}
+
+.json-text {
+  display: block;
+  font-family: Menlo, Consolas, 'Courier New', monospace;
+  font-size: 22rpx;
+  line-height: 1.7;
+  color: #b7f5c9;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ===== 多道菜连续排产队列 ===== */
+.queue-card {
+  margin-top: 32rpx;
+  padding: 26rpx;
+}
+
+.queue-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.queue-title-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.queue-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #14261F;
+}
+
+.queue-subtitle {
+  margin-top: 4rpx;
+  font-size: 21rpx;
+  color: #7A8A81;
+}
+
+.queue-clear {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 6rpx 16rpx;
+  background: rgba(250, 81, 81, 0.08);
+  border-radius: 18rpx;
+  font-size: 20rpx;
+  color: #DC2626;
+  white-space: nowrap;
+}
+
+/* 队列为空时的引导 */
+.queue-empty {
+  margin-top: 18rpx;
+  padding: 22rpx;
+  background: #F7F9F8;
+  border: 1rpx dashed #D7E1DB;
+  border-radius: 14rpx;
+  text-align: center;
+}
+
+.queue-empty-icon {
+  display: block;
+  font-size: 32rpx;
+}
+
+.queue-empty-text {
+  display: block;
+  margin-top: 6rpx;
+  font-size: 21rpx;
+  color: #8A9990;
+}
+
+/* 横向滚动的菜谱节点：用 inline-block 保证小屏也能左右滑动 */
+.queue-flow {
+  width: 100%;
+  margin-top: 18rpx;
+  white-space: nowrap;
+}
+
+.queue-node {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 172rpx;
+  padding: 14rpx 14rpx 12rpx;
+  box-sizing: border-box;
+  vertical-align: top;
+  background: #F7F9F8;
+  border: 1rpx solid #E3EAE5;
+  border-radius: 14rpx;
+}
+
+.queue-node-cooking {
+  background: rgba(251, 191, 36, 0.08);
+  border-color: rgba(245, 158, 11, 0.40);
+}
+
+.queue-node-done {
+  background: rgba(16, 185, 129, 0.07);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.queue-node-order {
+  width: 28rpx;
+  height: 28rpx;
+  background: #0D4A3A;
+  border-radius: 50%;
+  font-size: 17rpx;
+  line-height: 28rpx;
+  color: #ffffff;
+  text-align: center;
+}
+
+.queue-node-cooking .queue-node-order {
+  background: #F59E0B;
+}
+
+.queue-node-done .queue-node-order {
+  background: #10B981;
+}
+
+.queue-node-name {
+  width: 100%;
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #17251E;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.queue-node-state {
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  color: #8A9990;
+}
+
+.queue-node-cooking .queue-node-state {
+  color: #B45309;
+  font-weight: 700;
+}
+
+.queue-node-done .queue-node-state {
+  color: #059669;
+}
+
+.queue-node-remove {
+  position: absolute;
+  top: 6rpx;
+  right: 8rpx;
+  width: 26rpx;
+  height: 26rpx;
+  font-size: 22rpx;
+  line-height: 24rpx;
+  color: #94A3B8;
+  text-align: center;
+}
+
+.queue-arrow {
+  display: inline-block;
+  margin: 0 14rpx;
+  vertical-align: top;
+  margin-top: 36rpx;
+  font-size: 22rpx;
+  color: #94A3B8;
+}
+
+/* 进度播报：每道菜出锅后在这里更新 */
+.queue-announce {
+  margin-top: 14rpx;
+  padding: 12rpx 16rpx;
+  background: rgba(16, 185, 129, 0.07);
+  border-left: 6rpx solid #10B981;
+  border-radius: 8rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #3F5148;
+  white-space: normal;
+}
+
+.queue-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 16rpx;
+}
+
+.queue-progress-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #7A8A81;
+}
+
+.queue-start-btn {
+  flex-shrink: 0;
+  height: 76rpx;
+  margin: 0 0 0 16rpx;
+  padding: 0 28rpx;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #34D399 0%, #059669 100%);
+  border-radius: 38rpx;
+  color: #ffffff;
+  font-size: 25rpx;
+  font-weight: 800;
+  line-height: 76rpx;
+  white-space: nowrap;
+  box-shadow: 0 8rpx 20rpx rgba(5, 150, 105, 0.28);
+}
+
+.queue-start-btn::after {
+  border: none;
+}
+
+/* 排产运行中或队列已完成时按钮置灰 */
+.queue-start-disabled {
+  background: #CBD5E1;
+  box-shadow: none;
+  color: #ffffff;
+}
+
+/* ===== 底部操作区 ===== */
+.action-section {
+  margin-top: 40rpx;
+}
+
+.action-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 28rpx;
+}
+
+.summary-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.summary-label {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.summary-dish {
+  margin-top: 6rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+/* 还没选菜谱时用橙色提醒 */
+.summary-empty {
+  font-size: 26rpx;
+  font-weight: normal;
+  color: #ff9800;
+}
+
+.summary-status {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 8rpx 18rpx;
+  background: rgba(7, 193, 96, 0.12);
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+
+/* 绿色启动按钮：与首页的上传按钮保持同样尺寸和风格 */
+.start-btn {
+  width: 100%;
+  height: 96rpx;
+  margin-top: 24rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  background: #07c160;
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 96rpx;
+  text-align: center;
+  white-space: nowrap;
+  border-radius: 16rpx;
+  box-shadow: 0 8rpx 20rpx rgba(7, 193, 96, 0.3);
+}
+
+/* 红色紧急停止按钮：炒制中替代启动按钮 */
+.stop-btn {
+  width: 100%;
+  height: 96rpx;
+  margin-top: 24rpx;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  background: #fa5151;
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+  line-height: 96rpx;
+  text-align: center;
+  white-space: nowrap;
+  border-radius: 16rpx;
+  box-shadow: 0 8rpx 20rpx rgba(250, 81, 81, 0.3);
+}
+
+/* 去掉小程序 button 自带的灰色边框 */
+.start-btn::after,
+.stop-btn::after {
+  border: none;
+}
+
+/* 安全提示：橙色小字，提醒确认锅盖和料盒 */
+.safety-tip {
+  margin-top: 24rpx;
+  padding: 0 8rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #ff9800;
+  text-align: center;
+}
+
+/* 模拟数据说明小字 */
+.mock-note {
+  margin-top: 12rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8a94a3;
+}

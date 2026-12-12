@@ -1,0 +1,688 @@
+/**dashboard.less 经营看板样式：与首页保持同一套背景与毛玻璃卡片风格**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* 页面底色透明，让最底层的全屏背景图透出来 */
+  background: transparent;
+}
+
+/* ===== 全屏背景图与柔和遮罩（与首页、炒菜机台同一套做法） ===== */
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+}
+
+.page-bg-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(248, 250, 252, 0.82) 100%);
+  pointer-events: none;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+  background: transparent;
+}
+
+.page {
+  width: 100%;
+  padding: 24rpx 32rpx 80rpx;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+/* ===== 顶部标题 ===== */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 18rpx 8rpx 0;
+}
+
+.header-eyebrow {
+  font-size: 18rpx;
+  font-weight: 700;
+  letter-spacing: 4rpx;
+  color: #0F766E;
+}
+
+.header-title {
+  margin-top: 10rpx;
+  font-size: 46rpx;
+  font-weight: 800;
+  letter-spacing: 1rpx;
+  color: #14261F;
+}
+
+.header-desc {
+  margin-top: 8rpx;
+  font-size: 23rpx;
+  line-height: 1.6;
+  color: #64748B;
+}
+
+/* 日期 + 本地数据实时汇总提示 */
+.dash-meta {
+  display: flex;
+  align-items: center;
+  margin-top: 18rpx;
+}
+
+.dash-date {
+  padding: 6rpx 16rpx;
+  background: rgba(13, 74, 58, 0.08);
+  border-radius: 18rpx;
+  font-size: 21rpx;
+  font-weight: 700;
+  color: #0D4A3A;
+}
+
+.dash-live {
+  display: flex;
+  align-items: center;
+  margin-left: 14rpx;
+  font-size: 20rpx;
+  color: #7A8A81;
+}
+
+.dash-live-dot {
+  width: 10rpx;
+  height: 10rpx;
+  margin-right: 8rpx;
+  background: #10B981;
+  border-radius: 50%;
+  box-shadow: 0 0 10rpx rgba(16, 185, 129, 0.70);
+  animation: dash-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes dash-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.80);
+  }
+}
+
+/* ===== 2×2 核心经营指标 ===== */
+.metric-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  margin-top: 24rpx;
+}
+
+.metric-card {
+  width: calc(50% - 8rpx);
+  min-height: 214rpx;
+  margin-bottom: 16rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-top {
+  display: flex;
+  align-items: center;
+}
+
+.metric-icon {
+  flex-shrink: 0;
+  width: 52rpx;
+  height: 52rpx;
+  margin-right: 12rpx;
+  border-radius: 14rpx;
+  font-size: 28rpx;
+  line-height: 52rpx;
+  text-align: center;
+}
+
+.metric-icon-green {
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.metric-icon-blue {
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.metric-icon-amber {
+  background: rgba(245, 158, 11, 0.14);
+}
+
+.metric-icon-violet {
+  background: rgba(139, 92, 246, 0.12);
+}
+
+.metric-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 21rpx;
+  line-height: 1.4;
+  color: #64748B;
+}
+
+.metric-value {
+  margin-top: 18rpx;
+  font-size: 42rpx;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -1rpx;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.metric-value-green {
+  color: #0D4A3A;
+}
+
+.metric-value-blue {
+  color: #1D4ED8;
+}
+
+.metric-value-amber {
+  color: #B45309;
+}
+
+.metric-value-violet {
+  color: #6D28D9;
+}
+
+.metric-yen {
+  margin-right: 2rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+}
+
+.metric-unit {
+  margin-left: 4rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+  color: #94A3B8;
+}
+
+.metric-sub {
+  margin-top: auto;
+  padding-top: 12rpx;
+  font-size: 19rpx;
+  line-height: 1.5;
+  color: #8A9990;
+}
+
+/* ===== 通用图表卡片 ===== */
+.chart-card {
+  margin-top: 18rpx;
+  padding: 26rpx;
+}
+
+.card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.card-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.card-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #14261F;
+}
+
+.card-subtitle {
+  margin-top: 4rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #7A8A81;
+}
+
+.card-total {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #0D4A3A;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* ===== 今日采购品类堆叠条 ===== */
+.stack-bar {
+  display: flex;
+  width: 100%;
+  height: 30rpx;
+  margin-top: 24rpx;
+  background: #EEF3F0;
+  border-radius: 15rpx;
+  overflow: hidden;
+}
+
+/* 空数据时用浅色斜纹占位，不显示假的彩色段 */
+.stack-bar-empty {
+  background: repeating-linear-gradient(135deg, #EEF3F0 0, #EEF3F0 12rpx, #E4EBE7 12rpx, #E4EBE7 24rpx);
+}
+
+.stack-seg {
+  height: 100%;
+}
+
+.stack-seg + .stack-seg {
+  box-shadow: inset 2rpx 0 0 rgba(255, 255, 255, 0.55);
+}
+
+.purchase-veg {
+  background: linear-gradient(90deg, #4ADE80 0%, #16A34A 100%);
+}
+
+.purchase-meat {
+  background: linear-gradient(90deg, #F87171 0%, #DC2626 100%);
+}
+
+.purchase-seasoning {
+  background: linear-gradient(90deg, #FBBF24 0%, #D97706 100%);
+}
+
+.purchase-grain {
+  background: linear-gradient(90deg, #60A5FA 0%, #2563EB 100%);
+}
+
+.purchase-other {
+  background: linear-gradient(90deg, #94A3B8 0%, #64748B 100%);
+}
+
+.chart-empty {
+  margin-top: 14rpx;
+  font-size: 21rpx;
+  line-height: 1.5;
+  color: #8A9990;
+}
+
+/* 图例：两列展示品类、金额和占比 */
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  margin-top: 10rpx;
+}
+
+.legend-item {
+  width: 50%;
+  padding-right: 10rpx;
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  margin-top: 14rpx;
+}
+
+.legend-dot {
+  flex-shrink: 0;
+  width: 16rpx;
+  height: 16rpx;
+  margin-top: 8rpx;
+  margin-right: 10rpx;
+  border-radius: 50%;
+}
+
+.legend-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.legend-name {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #334155;
+}
+
+.legend-value {
+  margin-top: 2rpx;
+  font-size: 19rpx;
+  color: #7A8A81;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ===== 库存健康度横向柱状图 ===== */
+.health-summary {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 6rpx 14rpx;
+  background: rgba(16, 185, 129, 0.10);
+  border-radius: 16rpx;
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #059669;
+  white-space: nowrap;
+}
+
+.health-summary-low {
+  background: rgba(250, 81, 81, 0.10);
+  color: #DC2626;
+}
+
+.health-list {
+  margin-top: 18rpx;
+}
+
+.health-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 16rpx 16rpx 14rpx;
+  background: #F7F9F8;
+  border: 1rpx solid #E9EFEA;
+  border-radius: 14rpx;
+}
+
+.health-item + .health-item {
+  margin-top: 10rpx;
+}
+
+/* 缺货项整行浅红底 + 红描边 */
+.health-item-low {
+  background: rgba(250, 81, 81, 0.05);
+  border-color: rgba(250, 81, 81, 0.28);
+}
+
+.health-rank {
+  flex-shrink: 0;
+  width: 30rpx;
+  height: 30rpx;
+  margin-right: 12rpx;
+  background: #0D4A3A;
+  border-radius: 50%;
+  font-size: 17rpx;
+  line-height: 30rpx;
+  color: #ffffff;
+  text-align: center;
+}
+
+.health-item-low .health-rank {
+  background: #DC2626;
+}
+
+.health-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.health-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.health-name-wrap {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.health-name {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #17251E;
+}
+
+.health-low-tag {
+  margin-left: 8rpx;
+  padding: 2rpx 10rpx;
+  background: rgba(250, 81, 81, 0.10);
+  border-radius: 10rpx;
+  font-size: 17rpx;
+  font-weight: 700;
+  color: #DC2626;
+  white-space: nowrap;
+}
+
+.health-state {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 2rpx 10rpx;
+  border-radius: 10rpx;
+  font-size: 18rpx;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.health-state-ok {
+  background: rgba(16, 185, 129, 0.10);
+  color: #059669;
+}
+
+.health-state-warn {
+  background: rgba(245, 158, 11, 0.12);
+  color: #B45309;
+}
+
+.health-state-low {
+  background: rgba(250, 81, 81, 0.12);
+  color: #DC2626;
+}
+
+/* 进度条以安全线为 100% 基准 */
+.health-track {
+  height: 14rpx;
+  margin-top: 10rpx;
+  background: #E6EDE8;
+  border-radius: 7rpx;
+  overflow: hidden;
+}
+
+.health-fill {
+  height: 100%;
+  border-radius: 7rpx;
+  transition: width 0.3s ease;
+}
+
+.health-fill-ok {
+  background: linear-gradient(90deg, #34D399 0%, #0FA968 100%);
+}
+
+.health-fill-warn {
+  background: linear-gradient(90deg, #FBBF24 0%, #F59E0B 100%);
+}
+
+.health-fill-low {
+  background: linear-gradient(90deg, #F87171 0%, #DC2626 100%);
+}
+
+.health-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6rpx;
+  font-size: 18rpx;
+  color: #8A9990;
+  font-variant-numeric: tabular-nums;
+}
+
+.health-amount {
+  font-weight: 600;
+  color: #3F5148;
+}
+
+.health-safe {
+  color: #8A9990;
+}
+
+/* ===== 一键生成日报 ===== */
+.report-section {
+  margin-top: 32rpx;
+}
+
+.report-btn {
+  width: 100%;
+  height: 104rpx;
+  margin: 0;
+  padding: 0 24rpx;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #0D4A3A 0%, #16654E 100%);
+  border-radius: 52rpx;
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 800;
+  line-height: 104rpx;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 16rpx 34rpx rgba(13, 74, 58, 0.32);
+}
+
+.report-btn::after {
+  border: none;
+}
+
+.report-note {
+  margin-top: 14rpx;
+  padding: 0 12rpx;
+  font-size: 21rpx;
+  line-height: 1.6;
+  color: #7A8A81;
+  text-align: center;
+}
+
+/* ===== 日报纯文本预览弹窗 ===== */
+.report-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32rpx;
+  box-sizing: border-box;
+}
+
+/* 背景遮罩单独一层，方便拦截手势而不影响弹窗内部的 scroll-view */
+.report-backdrop {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(15, 23, 42, 0.58);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.report-dialog {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-height: 84vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1rpx solid rgba(255, 255, 255, 0.90);
+  border-radius: 28rpx;
+  box-shadow: 0 30rpx 80rpx rgba(2, 6, 23, 0.35);
+}
+
+.report-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 26rpx 26rpx 18rpx;
+  border-bottom: 1rpx solid #EDF2EF;
+}
+
+.report-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.report-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #14261F;
+}
+
+.report-subtitle {
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  line-height: 1.5;
+  color: #0FA968;
+}
+
+.report-close {
+  flex-shrink: 0;
+  width: 46rpx;
+  height: 46rpx;
+  margin-left: 16rpx;
+  background: #F1F5F3;
+  border-radius: 50%;
+  font-size: 30rpx;
+  line-height: 44rpx;
+  color: #64748B;
+  text-align: center;
+}
+
+.report-scroll {
+  height: 55vh;
+  padding: 22rpx 24rpx;
+  box-sizing: border-box;
+  background: #FCFEFD;
+}
+
+.report-text {
+  display: block;
+  font-family: Menlo, Consolas, 'Courier New', 'PingFang SC', monospace;
+  font-size: 22rpx;
+  line-height: 1.75;
+  color: #334155;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.report-actions {
+  display: flex;
+  padding: 18rpx 22rpx 22rpx;
+  border-top: 1rpx solid #EDF2EF;
+}
+
+.report-copy-btn,
+.report-close-btn {
+  flex: 1;
+  height: 80rpx;
+  margin: 0;
+  padding: 0 16rpx;
+  box-sizing: border-box;
+  border-radius: 40rpx;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 80rpx;
+  text-align: center;
+}
+
+.report-copy-btn {
+  background: linear-gradient(135deg, #3EE08F 0%, #0FA968 100%);
+  color: #ffffff;
+  box-shadow: 0 8rpx 20rpx rgba(15, 169, 104, 0.28);
+}
+
+.report-close-btn {
+  margin-left: 16rpx;
+  background: #F1F5F3;
+  color: #475569;
+}
+
+.report-copy-btn::after,
+.report-close-btn::after {
+  border: none;
+}

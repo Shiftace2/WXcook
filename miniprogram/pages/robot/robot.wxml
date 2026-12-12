@@ -1,0 +1,524 @@
+<!--robot.wxml 炒菜机器人工业遥测台：遥测曲线 -> 机电自检 -> 工艺时间轴 -> 连续排产-->
+<!-- 全屏背景图：与首页共用同一张校园图，image 组件垫在最底层 -->
+<image class="page-bg" src="/images/bg.jpg" mode="aspectFill"></image>
+<!-- 背景遮罩：微透明白色渐变，弱化背景并保证文字清晰 -->
+<view class="page-bg-mask"></view>
+<navigation-bar title="炒菜机器人协作看板" back="{{false}}" color="black" background="transparent"></navigation-bar>
+<scroll-view class="scrollarea" scroll-y type="list" scroll-into-view="{{scrollTarget}}" scroll-with-animation>
+  <view class="page">
+
+    <!-- 顶部标题：工业遥测台定位 -->
+    <view class="header">
+      <view class="header-eyebrow">KITCHEN ROBOTICS · IOT TELEMETRY</view>
+      <view class="header-title">炒菜机工业遥测台</view>
+      <view class="header-desc">机电自检 · 秒级锅温曲线 · 多道菜连续排产</view>
+    </view>
+
+    <!-- ===== 工业级设备遥测仪表卡片 ===== -->
+    <view id="telemetryTop" class="telemetry-card">
+      <view class="telemetry-head">
+        <view class="telemetry-device">
+          <!-- 状态指示灯：待机翡翠绿 / 运行琥珀 / 急停红 -->
+          <view class="telemetry-light {{cooking || queueRunning || selfChecking ? 'telemetry-light-amber' : (statusText === '已急停' ? 'telemetry-light-red' : 'telemetry-light-green')}}"></view>
+          <view class="telemetry-device-text">
+            <view class="telemetry-name">1号智能炒菜机</view>
+            <view class="telemetry-code">DEVICE {{deviceCode}} · {{statusText}}</view>
+          </view>
+        </view>
+        <view class="telemetry-head-right">
+          <view wx:if="{{queueRunning}}" class="telemetry-queue-chip">队列 {{queueDoneCount}}/{{queue.length}}</view>
+          <view class="telemetry-scan" bindtap="scanDevice">扫码切机</view>
+        </view>
+      </view>
+
+      <view class="telemetry-main">
+        <!-- 左侧：大号实时锅温 + 目标温差 -->
+        <view class="telemetry-temp">
+          <view class="telemetry-label"><view class="telemetry-label-dot"></view>实时锅温</view>
+          <view class="telemetry-temp-value {{potTemp >= 220 ? 'telemetry-temp-hot' : ''}}">{{potTemp}}<text class="telemetry-temp-unit">℃</text></view>
+          <view class="telemetry-temp-target">
+            <text class="telemetry-target-chip">目标 {{targetTemp}}℃</text>
+            <text class="telemetry-diff {{tempDiff <= 0 ? 'telemetry-diff-ok' : ''}}">{{tempDiff > 0 ? '差 ' + tempDiff + '℃' : '已达标'}}</text>
+          </view>
+        </view>
+
+        <!-- 右侧：加热功率、搅拌转速、安全阈值进度条 -->
+        <view class="telemetry-side">
+          <view class="telemetry-side-item">
+            <view class="telemetry-side-label"><view class="side-light side-light-amber {{cooking ? 'side-light-on' : ''}}"></view>加热功率</view>
+            <view class="telemetry-side-value">{{heatingPower}}<text class="telemetry-side-unit">W</text></view>
+          </view>
+          <view class="telemetry-side-item">
+            <view class="telemetry-side-label"><view class="side-light side-light-green {{cooking ? 'side-light-on' : ''}}"></view>搅拌转速</view>
+            <view class="telemetry-side-value">{{stirRpm}}<text class="telemetry-side-unit">rpm</text></view>
+          </view>
+          <view class="telemetry-side-item telemetry-side-safety">
+            <view class="telemetry-side-label">安全阈值</view>
+            <view class="telemetry-safety-track">
+              <view class="telemetry-safety-fill {{tempPercent > 90 ? 'telemetry-safety-danger' : (tempPercent > 75 ? 'telemetry-safety-warn' : '')}}" style="width: {{tempPercent}}%;"></view>
+            </view>
+            <view class="telemetry-safety-text">{{potTemp}} / {{safetyLimit}} ℃</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="telemetry-progress">
+        <view class="telemetry-progress-head">
+          <text class="telemetry-progress-label">本锅进度</text>
+          <text class="telemetry-progress-value">{{progress}}%</text>
+        </view>
+        <view class="telemetry-progress-track">
+          <view class="telemetry-progress-fill" style="width: {{progress}}%;"></view>
+        </view>
+        <view class="telemetry-step-text">{{currentStep}}</view>
+      </view>
+
+      <!-- 运行中在仪表卡内常驻急停按钮，自动滚回顶部后也能立即操作 -->
+      <button wx:if="{{cooking || selfChecking || queueRunning}}" class="telemetry-stop" bindtap="emergencyStop">⛔ 紧急停止 / 中止排产</button>
+    </view>
+
+    <!-- ===== 卡片下方的实时锅温曲线 ===== -->
+    <view class="chart-card">
+      <view class="chart-head">
+        <view class="chart-head-text">
+          <view class="chart-title">实时锅温遥测曲线</view>
+          <view class="chart-subtitle">每秒采样 · 红色虚线为目标温度</view>
+        </view>
+        <view class="chart-live {{cooking ? 'chart-live-on' : ''}}">
+          <view class="chart-live-dot"></view>
+          <text>{{cooking ? 'LIVE' : 'STANDBY'}}</text>
+        </view>
+      </view>
+      <canvas type="2d" id="tempChart" class="temp-chart"></canvas>
+      <view class="chart-foot">
+        <text>0s — {{chartSpanSeconds}}s · 每秒采样</text>
+        <text>目标 {{chartTargetTemp}}℃ · 当前 {{potTemp}}℃</text>
+      </view>
+    </view>
+
+    <!-- ===== 炒前机电四项自检：1.5 秒依次点亮 ===== -->
+    <view wx:if="{{selfCheckVisible}}" class="selfcheck-card">
+      <view class="selfcheck-head">
+        <view class="selfcheck-title-wrap">
+          <view class="selfcheck-beacon {{selfCheckPassed ? 'selfcheck-beacon-ok' : ''}}"></view>
+          <view class="selfcheck-title-text">
+            <view class="selfcheck-title">机电四项安全联锁自检</view>
+            <view class="selfcheck-subtitle">红外测温 → 电磁加热 → 行星搅拌 → 自动投料</view>
+          </view>
+        </view>
+        <view class="selfcheck-status {{selfCheckPassed ? 'selfcheck-status-ok' : ''}}">{{selfCheckPassed ? '4/4 通过' : '检测中 ' + (selfCheckStep < 4 ? selfCheckStep + 1 : 4) + '/4'}}</view>
+      </view>
+
+      <view class="selfcheck-list">
+        <view
+          class="selfcheck-item {{index < selfCheckStep ? 'selfcheck-item-done' : (index === selfCheckStep && selfChecking ? 'selfcheck-item-active' : '')}}"
+          wx:for="{{selfCheckItems}}"
+          wx:key="no"
+        >
+          <view class="selfcheck-light"></view>
+          <text class="selfcheck-no">{{item.no}}</text>
+          <text class="selfcheck-label">{{item.label}}</text>
+          <text class="selfcheck-result">{{index < selfCheckStep ? item.result : (index === selfCheckStep && selfChecking ? '检测中' : '待检')}}</text>
+        </view>
+      </view>
+
+      <view class="selfcheck-foot">{{selfCheckPassed ? '安全联锁已解除，允许进入升温炒制' : '自检未全部通过前，加热与搅拌不会启动'}}</view>
+    </view>
+
+    <!-- ===== 工艺步骤时间轴 ===== -->
+    <view wx:if="{{timelineSteps.length > 0}}" class="timeline-card glass-card">
+      <view class="timeline-head">
+        <view class="timeline-title-wrap">
+          <view class="timeline-title">工艺步骤时间轴</view>
+          <view class="timeline-subtitle">{{currentDishName}} · 共 {{timelineSteps.length}} 步</view>
+        </view>
+        <view class="timeline-badge {{cooking ? 'timeline-badge-live' : (progress >= 100 ? 'timeline-badge-done' : '')}}">{{progress >= 100 ? '已完成' : (cooking ? '执行中' : (selfChecking ? '待启动' : '已暂停'))}}</view>
+      </view>
+
+      <view class="timeline-list">
+        <view class="timeline-item timeline-item-{{item.status}}" wx:for="{{timelineSteps}}" wx:key="no">
+          <view class="timeline-node">
+            <view class="timeline-dot">
+              <text wx:if="{{item.status === 'done'}}">✓</text>
+              <view wx:if="{{item.status === 'active'}}" class="timeline-pulse"></view>
+            </view>
+            <view wx:if="{{index < timelineSteps.length - 1}}" class="timeline-line {{item.status === 'done' ? 'timeline-line-done' : ''}}"></view>
+          </view>
+          <view class="timeline-body">
+            <view class="timeline-step-head">
+              <text class="timeline-step-no">步骤 {{item.no}}</text>
+              <text class="timeline-step-state">{{item.status === 'done' ? '已完成' : (item.status === 'active' ? '执行中' : '待命')}}</text>
+            </view>
+            <view class="timeline-step-text">{{item.text}}</view>
+            <view class="timeline-step-meta">{{item.meta}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 实时库存与缺货预警：出锅扣减后这里会立刻更新 ===== -->
+    <view class="stock-card glass-card">
+      <view class="stock-head" bindtap="toggleInventory">
+        <view class="stock-head-left">
+          <view class="stock-title">实时库存与缺货预警</view>
+          <view class="stock-subtitle {{lowCount > 0 ? 'stock-subtitle-warning' : ''}}">{{lowCount > 0 ? lowCount + ' 种食材库存告急，请及时采购' : '全部食材库存正常'}}</view>
+        </view>
+        <text class="stock-arrow">{{inventoryOpen ? '收起' : '展开'}}</text>
+      </view>
+
+      <view wx:if="{{inventoryOpen}}" class="stock-body">
+        <!-- 低于安全线的食材已自动排到最前面，整行标红 -->
+        <view
+          class="stock-row {{item.low ? 'stock-row-low' : ''}}"
+          wx:for="{{inventoryItems}}"
+          wx:key="name"
+        >
+          <view class="stock-left">
+            <text class="stock-name">{{item.name}}</text>
+            <text wx:if="{{item.low}}" class="stock-warn">库存告急，请及时采购</text>
+          </view>
+          <view class="stock-right">
+            <text class="stock-amount {{item.low ? 'stock-amount-low' : ''}}">{{item.amount}} {{item.unit}}</text>
+            <text class="stock-safe">安全线 {{item.safeStock}} {{item.unit}}</text>
+          </view>
+        </view>
+
+        <view class="stock-footer">
+          <text class="stock-footer-tip">低于安全线的食材会自动置顶标红</text>
+          <view class="stock-footer-actions">
+            <view class="copy-btn" bindtap="copyInventory">复制</view>
+            <view class="stock-reset-btn" bindtap="resetInventoryTap">重置演示库存</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 标准数字菜谱 ===== -->
+    <view class="recipe-section">
+      <view class="section-title">标准数字菜谱</view>
+      <view class="recipe-tip">点击菜谱展开标准化参数和 JSON 数据，点「＋队列」加入连续排产</view>
+
+      <!-- ===== AI 菜谱数字化翻译官：口语 / 手写照片 -> 标准 JSON ===== -->
+      <view class="ai-card glass-card">
+        <!-- 折叠卡片头部：点击展开或收起 AI 面板 -->
+        <view class="ai-head" bindtap="toggleAiPanel">
+          <view class="ai-head-left">
+            <view class="ai-logo">🤖</view>
+            <view class="ai-head-text">
+              <view class="ai-title">AI 生成新菜谱</view>
+              <view class="ai-subtitle">菜谱数字化翻译官：大厨口语 / 手写照片 → 标准 JSON</view>
+            </view>
+          </view>
+          <text class="ai-arrow">{{aiPanelOpen ? '收起' : '展开'}}</text>
+        </view>
+
+        <view wx:if="{{aiPanelOpen}}" class="ai-body">
+          <!-- 输入方式一：直接输入大厨口语 -->
+          <view class="ai-label-row">
+            <text class="ai-label">方式一：输入大厨口语菜谱</text>
+            <view class="ai-example-btn" bindtap="fillAiExample">一键填入示例口语</view>
+          </view>
+          <textarea
+            class="ai-textarea"
+            value="{{aiText}}"
+            maxlength="500"
+            auto-height
+            placeholder="例如：热锅倒油炒鸡蛋，放番茄和一勺盐、半勺糖，大火炒1分钟出锅"
+            placeholder-class="ai-placeholder"
+            bindinput="onAiTextInput"
+          ></textarea>
+
+          <!-- 输入方式二：拍照 / 选图识别手写菜谱 -->
+          <view class="ai-label ai-label-gap">方式二：拍照 / 上传手写菜谱</view>
+          <view class="ai-image-row">
+            <view wx:if="{{aiImagePath}}" class="ai-image-preview">
+              <image class="ai-image" src="{{aiImagePath}}" mode="aspectFill"></image>
+              <view class="ai-image-remove" catchtap="clearAiImage">×</view>
+            </view>
+            <view wx:else class="ai-upload" bindtap="chooseAiImage">
+              <text class="ai-upload-icon">📷</text>
+              <text class="ai-upload-text">拍照 / 选图</text>
+            </view>
+            <view class="ai-upload-tip">复用首页的图片压缩与 Base64 逻辑；未配置 API Key 时自动使用模拟数据</view>
+          </view>
+
+          <button
+            class="ai-generate-btn {{aiLoading ? 'ai-btn-disabled' : ''}}"
+            bindtap="generateAiRecipe"
+            loading="{{aiLoading}}"
+            disabled="{{aiLoading}}"
+          >{{aiLoading ? 'AI 正在翻译菜谱…' : (aiResult ? '重新生成标准菜谱' : 'AI 翻译成标准菜谱')}}</button>
+
+          <!-- AI 生成结果 + 设备安全红线校验 -->
+          <view wx:if="{{aiResult}}" class="ai-result">
+            <view class="ai-result-head">
+              <view class="ai-result-title-wrap">
+                <view class="ai-dish-name">{{aiResult.dish_name}}</view>
+                <view class="ai-dish-meta">份量 {{aiResult.portion_weight_g}}g · 共 {{aiResult.steps.length}} 步{{aiUsingMock ? ' · 内置模拟结果' : ' · AI 生成'}}</view>
+              </view>
+              <view wx:if="{{aiSafe}}" class="ai-safe-tag">✔ 安全校验通过</view>
+              <view wx:else class="ai-unsafe-tag">✖ 安全红线拦截</view>
+            </view>
+
+            <view class="ai-check-title">设备安全红线自动校验</view>
+            <view class="ai-check-desc">功率 ≤ {{limitPower}}W · 目标温度 ≤ {{limitTemp}}℃ · 单步盐量 ≤ {{limitSalt}}g</view>
+
+            <!-- 每一步的参数：安全值可以直接手动修改，改完立刻重新校验 -->
+            <view class="ai-step-list">
+              <view class="ai-step-card" wx:for="{{aiResult.steps}}" wx:key="step">
+                <view class="ai-step-title-row">
+                  <text class="ai-step-index">{{item.step}}</text>
+                  <text class="ai-step-action">{{item.action}}</text>
+                </view>
+                <view class="ai-step-params">
+                  <view class="ai-param">
+                    <text class="ai-param-label">功率（W）</text>
+                    <input
+                      class="ai-param-input {{item.power_w > limitPower ? 'ai-param-danger' : ''}}"
+                      type="number"
+                      value="{{item.power_w}}"
+                      data-index="{{index}}"
+                      data-field="power_w"
+                      bindinput="onAiStepInput"
+                    />
+                  </view>
+                  <view class="ai-param">
+                    <text class="ai-param-label">目标温度（℃）</text>
+                    <input
+                      class="ai-param-input {{item.target_temp_c > limitTemp ? 'ai-param-danger' : ''}}"
+                      type="number"
+                      value="{{item.target_temp_c}}"
+                      data-index="{{index}}"
+                      data-field="target_temp_c"
+                      bindinput="onAiStepInput"
+                    />
+                  </view>
+                  <view class="ai-param">
+                    <text class="ai-param-label">盐量（g）</text>
+                    <input
+                      class="ai-param-input {{item.salt_g > limitSalt ? 'ai-param-danger' : ''}}"
+                      type="digit"
+                      value="{{item.salt_g}}"
+                      data-index="{{index}}"
+                      data-field="salt_g"
+                      bindinput="onAiStepInput"
+                    />
+                  </view>
+                  <view class="ai-param">
+                    <text class="ai-param-label">时长（s）</text>
+                    <text class="ai-param-static">{{item.duration_s}}</text>
+                  </view>
+                </view>
+                <view class="ai-step-oil">本步用油 {{item.oil_ml}} ml</view>
+              </view>
+            </view>
+
+            <!-- 安全校验结果：绿色通过 / 红色列出具体超标原因 -->
+            <view wx:if="{{aiSafe}}" class="ai-safe-box">
+              <view class="ai-safe-title">✔ 安全校验通过：全部步骤都在设备红线以内</view>
+              <view class="ai-safe-tip">可以保存到菜谱库，并直接下发到模拟炒菜机执行。</view>
+            </view>
+            <view wx:else class="ai-unsafe-box">
+              <view class="ai-unsafe-title">⚠ 发现 {{aiSafetyIssues.length}} 项安全红线超限，禁止保存</view>
+              <view class="ai-issue-item" wx:for="{{aiSafetyIssues}}" wx:key="*this">· {{item}}</view>
+              <view class="ai-unsafe-tip">请直接在上方表格里把功率、温度、盐量改到红线以内，或点「重新生成标准菜谱」；全部合格后保存按钮才会解锁。</view>
+            </view>
+
+            <!-- 标准 JSON 预览：右上角可以一键复制 -->
+            <view class="json-box ai-json-box">
+              <view class="json-box-head">
+                <text class="json-box-title">AI 标准 JSON 菜谱</text>
+                <view class="copy-btn copy-btn-dark" catchtap="copyAiJson">复制</view>
+              </view>
+              <text class="json-text" space="nbsp">{{aiJsonText}}</text>
+            </view>
+
+            <button class="ai-save-btn {{aiSafe ? '' : 'ai-btn-disabled'}}" bindtap="saveAiRecipe" disabled="{{!aiSafe}}">保存到菜谱库</button>
+            <view wx:if="{{!aiSafe}}" class="ai-save-lock">保存按钮已锁定：请先修正超限参数</view>
+          </view>
+        </view>
+      </view>
+
+      <view
+        wx:for="{{recipes}}"
+        wx:key="id"
+        class="recipe-card glass-card {{selectedId === item.id ? 'recipe-selected' : ''}}"
+      >
+        <!-- 点击卡片头部：选中并展开 / 收起参数预览 -->
+        <view class="recipe-head" bindtap="onRecipeTap" data-id="{{item.id}}">
+          <view class="recipe-title-wrap">
+            <text class="recipe-emoji">{{item.emoji}}</text>
+            <view class="recipe-title-text">
+              <view class="recipe-name-row">
+                <text class="recipe-name">{{item.name}}</text>
+                <text wx:if="{{item.isAi}}" class="recipe-ai-tag">AI</text>
+              </view>
+              <view class="recipe-desc">{{item.desc}}</view>
+            </view>
+          </view>
+          <view class="recipe-head-right">
+            <!-- catchtap：点「＋队列」只加队列，不触发展开/收起 -->
+            <view
+              class="recipe-queue-btn {{cooking || selfChecking || queueRunning ? 'recipe-queue-btn-disabled' : ''}}"
+              catchtap="addToQueue"
+              data-id="{{item.id}}"
+            >＋队列</view>
+            <view wx:if="{{selectedId === item.id}}" class="selected-tag">已选中</view>
+            <view wx:else class="expand-tag">展开</view>
+          </view>
+        </view>
+
+        <!-- 展开后的标准化参数预览 -->
+        <view wx:if="{{expandedId === item.id}}" class="recipe-detail">
+          <view class="param-grid">
+            <view class="param-item">
+              <text class="param-label">火力功率</text>
+              <text class="param-value">{{item.power}} W</text>
+            </view>
+            <view class="param-item">
+              <text class="param-label">目标温度</text>
+              <text class="param-value">{{item.targetTemp}} ℃</text>
+            </view>
+            <view class="param-item">
+              <text class="param-label">总时长</text>
+              <text class="param-value">{{item.displaySeconds ? item.displaySeconds : item.totalSeconds}} s</text>
+            </view>
+            <view class="param-item">
+              <text class="param-label">盐</text>
+              <text class="param-value">{{item.saltGrams}} g</text>
+            </view>
+            <view class="param-item">
+              <text class="param-label">油</text>
+              <text class="param-value">{{item.oilGrams}} {{item.isAi ? 'ml' : 'g'}}</text>
+            </view>
+            <view wx:if="{{item.portionWeightG}}" class="param-item">
+              <text class="param-label">份量</text>
+              <text class="param-value">{{item.portionWeightG}} g</text>
+            </view>
+          </view>
+
+          <!-- 每一步的火力、目标温度、时长和油盐用量，方便下发前逐步核对 -->
+          <view class="step-param-box">
+            <view class="step-param-title">每步执行参数</view>
+            <view
+              class="step-param-item"
+              wx:for="{{item.stepParams}}"
+              wx:for-item="stepParam"
+              wx:for-index="stepIndex"
+              wx:key="*this"
+            >
+              <view class="step-param-head">
+                <text class="step-param-index">{{stepIndex + 1}}</text>
+                <text class="step-param-action">{{item.steps[stepIndex]}}</text>
+              </view>
+              <view class="step-param-values">
+                <text class="step-param-value">火力 {{stepParam.power}} W</text>
+                <text class="step-param-value">目标 {{stepParam.temp}} ℃</text>
+                <text class="step-param-value">时长 {{stepParam.seconds}} s</text>
+                <text class="step-param-value">油 {{stepParam.oil}} {{item.isAi ? 'ml' : 'g'}}</text>
+                <text class="step-param-value">盐 {{stepParam.salt}} g</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 这道菜的标准食材消耗：出锅时会按这份清单自动扣库存 -->
+          <view wx:if="{{item.consumptions.length > 0}}" class="consume-box">
+            <view class="consume-title">标准食材消耗（出锅自动扣减）</view>
+            <view class="consume-list">
+              <text
+                class="consume-item"
+                wx:for="{{item.consumptions}}"
+                wx:for-item="food"
+                wx:key="name"
+              >{{food.name}} {{food.amount}}{{food.unit}}</text>
+            </view>
+          </view>
+
+          <!-- 标准 JSON 菜谱数据：默认收起，点击展开查看 -->
+          <view class="json-toggle" bindtap="toggleJson">
+            <text class="json-toggle-label">标准 JSON 菜谱数据</text>
+            <text class="json-toggle-action">{{jsonOpen ? '收起' : '展开'}}</text>
+          </view>
+          <view wx:if="{{jsonOpen}}" class="json-box">
+            <view class="json-box-head">
+              <text class="json-box-title">标准 JSON 菜谱数据</text>
+              <view class="copy-btn copy-btn-dark" catchtap="copyRecipeJson" data-id="{{item.id}}">复制</view>
+            </view>
+            <text class="json-text" space="nbsp">{{item.jsonText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 多道菜连续排产队列 ===== -->
+    <view class="queue-card glass-card">
+      <view class="queue-head">
+        <view class="queue-title-wrap">
+          <view class="queue-title">多道菜连续排产队列</view>
+          <view class="queue-subtitle">{{queue.length === 0 ? '把菜谱加入队列，按顺序自动连续炒制' : '共 ' + queue.length + ' 道 · 已出锅 ' + queueDoneCount + ' 道'}}</view>
+        </view>
+        <view wx:if="{{queue.length > 0 && !cooking && !selfChecking && !queueRunning}}" class="queue-clear" bindtap="clearQueue">清空</view>
+      </view>
+
+      <view wx:if="{{queue.length === 0}}" class="queue-empty">
+        <text class="queue-empty-icon">📋</text>
+        <text class="queue-empty-text">暂无排产任务，在上方菜谱卡片点「＋队列」</text>
+      </view>
+
+      <block wx:else>
+        <!-- 横向滚动队列：1.番茄炒蛋 → 2.宫保鸡丁 -->
+        <scroll-view class="queue-flow" scroll-x>
+          <block wx:for="{{queue}}" wx:key="key">
+            <view class="queue-node {{item.status === 'done' ? 'queue-node-done' : (item.status === 'cooking' ? 'queue-node-cooking' : '')}}">
+              <view class="queue-node-order">{{item.status === 'done' ? '✓' : index + 1}}</view>
+              <view class="queue-node-name">{{item.emoji}} {{item.name}}</view>
+              <view class="queue-node-state">{{item.status === 'done' ? '已出锅' : (item.status === 'cooking' ? '锅中' : '待炒')}}</view>
+              <view
+                wx:if="{{item.status === 'waiting' && !cooking && !selfChecking && !queueRunning}}"
+                class="queue-node-remove"
+                data-key="{{item.key}}"
+                catchtap="removeQueueItem"
+              >×</view>
+            </view>
+            <text wx:if="{{index < queue.length - 1}}" class="queue-arrow">→</text>
+          </block>
+        </scroll-view>
+
+        <view wx:if="{{queueAnnouncement}}" class="queue-announce">{{queueAnnouncement}}</view>
+
+        <view class="queue-actions">
+          <view class="queue-progress-text">{{queueRunning ? '连续排产中 · ' + queueDoneCount + '/' + queue.length : '启动后先自检，再逐道自动炒制'}}</view>
+          <button
+            class="queue-start-btn {{cooking || selfChecking || queueRunning || queueDoneCount >= queue.length ? 'queue-start-disabled' : ''}}"
+            bindtap="startQueue"
+            disabled="{{cooking || selfChecking || queueRunning || queueDoneCount >= queue.length}}"
+          >{{queueDoneCount >= queue.length ? '队列已全部完成' : '一键连续自动执行'}}</button>
+        </view>
+      </block>
+    </view>
+
+    <!-- ===== 底部操作区 ===== -->
+    <view class="action-section">
+      <view class="action-summary glass-card">
+        <view class="summary-left">
+          <text class="summary-label">已选菜谱</text>
+          <text class="summary-dish {{selectedId === 0 ? 'summary-empty' : ''}}">{{selectedId === 0 ? '请先在上方点选菜谱' : selectedName}}</text>
+        </view>
+        <text wx:if="{{selectedId !== 0}}" class="summary-status">{{cooking ? '炒制中' : (selfChecking ? '自检中' : (queueRunning ? '排产中' : '就绪'))}}</text>
+      </view>
+
+      <!-- 待机时显示启动按钮；自检 / 炒制 / 排产中换成红色紧急停止按钮 -->
+      <button wx:if="{{!cooking && !selfChecking && !queueRunning}}" class="start-btn" bindtap="startCooking">下发菜谱并启动单道炒制</button>
+      <button wx:else class="stop-btn" bindtap="emergencyStop">紧急停止 / 中止排产</button>
+
+      <view class="safety-tip">⚠ 启动前请确认锅盖已关闭、料盒已就位；启动后先执行机电四项自检，切换页面会自动安全停机</view>
+      <view class="mock-note">当前为本地模拟数据，暂未接入真实设备</view>
+    </view>
+
+    <!-- 微信原生反馈入口：用户反馈会自动携带最近的运行日志 -->
+    <view class="feedback-wrap">
+      <button open-type="feedback" class="feedback-btn">反馈问题 / 上报日志</button>
+    </view>
+
+  </view>
+</scroll-view>

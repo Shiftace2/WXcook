@@ -1,0 +1,310 @@
+<!--index.wxml 后厨手写进货单识别与入库演示页-->
+<!-- 全屏背景图：WXSS 不允许用 background-image 引用本地图片，所以用 image 组件垫在最底层 -->
+<image class="page-bg" src="/images/bg.jpg" mode="aspectFill"></image>
+<!-- 背景遮罩：从顶部到尾部的微透明白色渐变，让背景若隐若现、文字更清晰 -->
+<view class="page-bg-mask"></view>
+<navigation-bar title="后厨智能入库助手" back="{{false}}" color="black" background="transparent"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page {{ingredients.length > 0 && !stocked ? 'page-with-dock' : ''}}">
+
+    <!-- ===== 后厨数字中枢：深松绿渐变英雄卡 ===== -->
+    <view class="hero-card">
+      <!-- 两团柔光只做装饰，不拦截点击 -->
+      <view class="hero-glow hero-glow-a"></view>
+      <view class="hero-glow hero-glow-b"></view>
+
+      <view class="hero-head">
+        <view class="hero-head-text">
+          <view class="hero-eyebrow">
+            <view class="hero-live-dot"></view>
+            <text>后厨实时数据</text>
+          </view>
+          <view class="hero-title">后厨数字中枢</view>
+          <view class="hero-subtitle">拍照识单 · AI 录入 · 库存自动同步</view>
+        </view>
+        <view class="hero-emblem">🧑‍🍳</view>
+      </view>
+
+      <!-- 三个实时统计小指标：今日笔数 / 今日总额 / 库存预警 -->
+      <view class="hero-stats">
+        <view class="hero-stat">
+          <view class="hero-stat-label">今日入库笔数</view>
+          <view class="hero-stat-value">{{todayBatches}}<text class="hero-stat-unit">笔</text></view>
+        </view>
+        <view class="hero-stat hero-stat-money">
+          <view class="hero-stat-label">今日采购总额</view>
+          <view class="hero-stat-value"><text class="hero-stat-yen">¥</text>{{todayAmountText}}</view>
+        </view>
+        <view class="hero-stat {{lowCount > 0 ? 'hero-stat-alert' : ''}}">
+          <view class="hero-stat-label">当前库存预警</view>
+          <view class="hero-stat-value">{{lowCount}}<text class="hero-stat-unit">种</text></view>
+        </view>
+      </view>
+
+      <!-- 主操作大胶囊 + 两个次级小按钮并排 -->
+      <view class="hero-actions">
+        <button class="hero-primary" bindtap="chooseReceipt">
+          <text class="hero-primary-icon">📷</text>
+          <view class="hero-primary-text">
+            <text class="hero-primary-title">拍照上传</text>
+            <text class="hero-primary-sub">AI 智能识别</text>
+          </view>
+        </button>
+        <view class="hero-secondary" bindtap="chooseFromAlbum">
+          <text class="hero-secondary-icon">📷</text>
+          <text class="hero-secondary-label">识图</text>
+        </view>
+        <view class="hero-secondary" bindtap="onAddIngredient">
+          <text class="hero-secondary-icon">✍️</text>
+          <text class="hero-secondary-label">手工记一笔</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 单据缩略图：识别中叠加 AI 激光扫描线和三步进度 ===== -->
+    <view wx:if="{{imagePath}}" class="receipt-card glass-card">
+      <view class="receipt-frame">
+        <image class="receipt-image" src="{{imagePath}}" mode="aspectFill"></image>
+        <!-- 上下暗角，让扫描标签在任何照片上都看得清 -->
+        <view class="receipt-shade"></view>
+
+        <block wx:if="{{recognizing}}">
+          <!-- 四角取景框 + 上下往复的绿色激光线 -->
+          <view class="scan-corner corner-tl"></view>
+          <view class="scan-corner corner-tr"></view>
+          <view class="scan-corner corner-bl"></view>
+          <view class="scan-corner corner-br"></view>
+          <view class="scan-line"></view>
+        </block>
+
+        <view wx:if="{{recognizing}}" class="receipt-tag">
+          <view class="receipt-tag-dot"></view>
+          <text>AI 扫描中</text>
+        </view>
+        <view wx:elif="{{recognizeDone}}" class="receipt-tag receipt-tag-done">
+          <text>✓ 单据已识别</text>
+        </view>
+        <view wx:else class="receipt-tag receipt-tag-warn">
+          <text>⚠ 未识别到食材</text>
+        </view>
+      </view>
+
+      <!-- 识别中：三步状态指示器 + 实时秒表 -->
+      <view wx:if="{{recognizing}}" class="scan-panel">
+        <view class="scan-panel-head">
+          <view class="scan-panel-title-row">
+            <view class="scan-spinner"></view>
+            <text class="scan-panel-title">AI 正在解析单据</text>
+          </view>
+          <text class="scan-timer">⏱ {{recognizeElapsed}}s</text>
+        </view>
+
+        <view class="scan-steps">
+          <view class="scan-step {{recognizeStep >= 1 ? 'scan-step-on' : ''}}">
+            <view class="scan-step-dot">{{recognizeStep > 1 ? '✓' : '1'}}</view>
+            <text class="scan-step-label">图片压缩</text>
+          </view>
+          <view class="scan-step-track {{recognizeStep >= 2 ? 'scan-step-track-on' : ''}}"></view>
+          <view class="scan-step {{recognizeStep >= 2 ? 'scan-step-on' : ''}}">
+            <view class="scan-step-dot">{{recognizeStep > 2 ? '✓' : '2'}}</view>
+            <text class="scan-step-label">DeepSeek 视觉解析</text>
+          </view>
+          <view class="scan-step-track {{recognizeStep >= 3 ? 'scan-step-track-on' : ''}}"></view>
+          <view class="scan-step {{recognizeStep >= 3 ? 'scan-step-on' : ''}}">
+            <view class="scan-step-dot">3</view>
+            <text class="scan-step-label">结构化校验</text>
+          </view>
+        </view>
+      </view>
+
+      <!-- 识别结束：显示数据来源和条目数 -->
+      <view wx:else class="receipt-meta">
+        <text wx:if="{{recognizeDone && ingredients.length > 0}}" class="receipt-meta-main">{{usingMock ? '本地演示数据' : 'DeepSeek 视觉识别'}} · {{ingredients.length}} 项食材</text>
+        <text wx:elif="{{recognizeDone}}" class="receipt-meta-main">识别结果已全部移除</text>
+        <text wx:else class="receipt-meta-main">本次没有识别到可用食材</text>
+        <text wx:if="{{recognizeDone && ingredients.length > 0}}" class="receipt-meta-sub">{{stocked ? '✔ 已完成入库' : '请核对下方清单'}}</text>
+        <text wx:elif="{{recognizeDone}}" class="receipt-meta-sub">可以重新上传或手工补录</text>
+        <text wx:else class="receipt-meta-sub">可以换一张更清晰的照片重试</text>
+      </view>
+    </view>
+
+    <!-- 空状态引导：刚进入页面或识别结果为空时，说明支持哪些单据 -->
+    <view wx:if="{{!recognizing && ingredients.length === 0}}" class="empty-card glass-card">
+      <view class="empty-icon">🧾</view>
+      <view class="empty-title">拍一张进货单，AI 帮你录单</view>
+      <view class="empty-desc">支持手写进货单、机打小票拍照识别</view>
+      <view class="empty-desc">识别后可以逐项修改，也能在顶部「✍️ 手工记一笔」</view>
+      <view class="empty-add-btn" bindtap="onAddIngredient">+ 手动补录一条</view>
+    </view>
+
+    <!-- ===== 识别结果：双行网格食材卡片 ===== -->
+    <view wx:if="{{!recognizing && ingredients.length > 0}}" class="result-section">
+      <view class="result-head">
+        <view class="result-title">核对清单</view>
+        <view class="result-count">{{ingredients.length}} 项</view>
+      </view>
+      <view class="result-hint">点名称、数量或单价都能直接修改，金额会自动重算</view>
+
+      <view
+        class="ingredient-card glass-card {{item.priceUnclear ? 'card-review' : ''}} {{stocked ? 'card-stocked' : ''}}"
+        wx:for="{{ingredients}}"
+        wx:key="id"
+      >
+        <!-- 第一行：品类徽章 + 可编辑名称 + 复核标签 + 删除按钮 -->
+        <view class="ing-top">
+          <view class="cat-badge {{item.categoryClass}}">
+            <text class="cat-icon">{{item.categoryIcon}}</text>
+            <text>{{item.categoryName}}</text>
+          </view>
+          <input
+            class="name-input"
+            value="{{item.name}}"
+            placeholder="请输入食材名称"
+            placeholder-class="field-placeholder"
+            data-id="{{item.id}}"
+            disabled="{{stocked}}"
+            bindinput="onNameInput"
+          />
+          <view wx:if="{{item.priceUnclear}}" class="review-chip">⚠ 需复核</view>
+          <view wx:elif="{{item.requiresReview}}" class="review-chip review-chip-done">✓ 已复核</view>
+          <!-- 右上角小「×」：删掉 AI 误识别的无关字迹（入库后隐藏） -->
+          <view
+            wx:if="{{!stocked}}"
+            class="delete-btn"
+            data-id="{{item.id}}"
+            bindtap="onDeleteIngredient"
+          >×</view>
+        </view>
+
+        <!-- 第二行：数量 × 单价 = 加粗高亮小计 -->
+        <view class="ing-calc">
+          <view class="calc-field">
+            <input
+              class="calc-input"
+              type="digit"
+              value="{{item.quantityInput}}"
+              placeholder="数量"
+              placeholder-class="calc-placeholder"
+              data-id="{{item.id}}"
+              disabled="{{stocked}}"
+              bindinput="onQuantityInput"
+            />
+            <text class="calc-suffix">{{item.unit}}</text>
+          </view>
+          <text class="calc-op">×</text>
+          <view class="calc-field calc-field-price">
+            <text class="calc-prefix">¥</text>
+            <input
+              class="calc-input {{item.priceUnclear ? 'calc-input-warning' : ''}}"
+              type="digit"
+              value="{{item.unitPriceInput}}"
+              placeholder="{{item.priceUnclear ? '补单价' : '单价'}}"
+              placeholder-class="{{item.priceUnclear ? 'calc-placeholder-warning' : 'calc-placeholder'}}"
+              data-id="{{item.id}}"
+              disabled="{{stocked}}"
+              bindinput="onPriceInput"
+            />
+          </view>
+          <text class="calc-op">=</text>
+          <text class="calc-total {{item.priceUnclear ? 'calc-total-warning' : ''}}">{{item.subtotalText}}</text>
+        </view>
+
+        <view wx:if="{{item.priceUnclear}}" class="ing-note">单价缺失，补全后才能入库</view>
+      </view>
+
+      <!-- 列表底部手动补录：AI 漏认某行手写字时快速补齐 -->
+      <view wx:if="{{!stocked}}" class="add-btn" bindtap="onAddIngredient">+ 手动补录一条</view>
+
+      <!-- 入库完成后显示状态，避免重复提交 -->
+      <view wx:if="{{stocked}}" class="stocked-tip">✔ 本次入库已完成</view>
+      <view class="mock-note">{{usingMock ? '当前为本地模拟数据演示，配置 API Key 后可拍照真实识别' : '识别结果由 DeepSeek deepseek-flash 生成，请人工复核后入库'}}</view>
+    </view>
+
+    <!-- ===== 实时库存与缺货预警：入库累加后这里会立刻更新 ===== -->
+    <view class="stock-card glass-card">
+      <view class="stock-head" bindtap="toggleInventory">
+        <view class="stock-head-left">
+          <view class="stock-title">实时库存与缺货预警</view>
+          <view class="stock-subtitle {{lowCount > 0 ? 'stock-subtitle-warning' : ''}}">{{lowCount > 0 ? lowCount + ' 种食材库存告急，请及时采购' : '全部食材库存正常'}}</view>
+        </view>
+        <text class="stock-arrow">{{inventoryOpen ? '收起' : '展开'}}</text>
+      </view>
+
+      <view wx:if="{{inventoryOpen}}" class="stock-body">
+        <!-- 低于安全线的食材已自动排到最前面，整行标红 -->
+        <view
+          class="stock-row {{item.low ? 'stock-row-low' : ''}}"
+          wx:for="{{inventoryItems}}"
+          wx:key="name"
+        >
+          <view class="stock-left">
+            <text class="stock-name">{{item.name}}</text>
+            <text wx:if="{{item.low}}" class="stock-warn">库存告急，请及时采购</text>
+          </view>
+          <view class="stock-right">
+            <view class="stock-amount-line">
+              <text class="stock-amount {{item.low ? 'stock-amount-low' : ''}}">{{item.amount}} {{item.unit}}</text>
+              <!-- 快速盘点校准：点击后弹窗输入实际余量，保存即修正本地库存 -->
+              <text
+                class="stock-calibrate"
+                data-name="{{item.name}}"
+                data-amount="{{item.amount}}"
+                data-unit="{{item.unit}}"
+                bindtap="calibrateStock"
+              >校准</text>
+            </view>
+            <text class="stock-safe">安全线 {{item.safeStock}} {{item.unit}}</text>
+          </view>
+        </view>
+
+        <view class="stock-footer">
+          <text class="stock-footer-tip">低于安全线自动置顶标红，点「校准」修正余量</text>
+          <view class="stock-footer-actions">
+            <view class="copy-btn" bindtap="copyInventory">复制</view>
+            <view class="stock-reset-btn" bindtap="resetInventoryTap">重置演示库存</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 最近入库记录：保存在手机本地缓存里，刷新或重新进入小程序也能看到 -->
+    <view class="history-section">
+      <view class="history-head">
+        <text class="history-title">最近入库记录</text>
+        <view wx:if="{{historyRecords.length > 0}}" class="history-clear-btn" bindtap="clearHistory">清空记录</view>
+      </view>
+
+      <view wx:if="{{historyRecords.length === 0}}" class="history-empty glass-card">暂无入库记录，上传进货单完成第一次入库吧</view>
+      <view wx:else class="history-list">
+        <view class="history-item glass-card" wx:for="{{historyRecords}}" wx:key="id">
+          <view class="history-info">
+            <text class="history-time">{{item.time}}</text>
+            <text class="history-count">{{item.count}} 条食材</text>
+          </view>
+          <text class="history-amount">¥{{item.totalAmount}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 微信原生反馈入口：用户反馈会自动携带最近的运行日志 -->
+    <view class="feedback-wrap">
+      <button open-type="feedback" class="feedback-btn">反馈问题 / 上报日志</button>
+    </view>
+
+  </view>
+</scroll-view>
+
+<!-- ===== 底部悬浮结算栏：有核对清单且还没入库时出现 ===== -->
+<view wx:if="{{ingredients.length > 0 && !stocked}}" class="settle-dock">
+  <view class="settle-inner">
+    <view class="settle-info">
+      <view class="settle-count">待入库 <text class="settle-count-num">{{ingredients.length}}</text> 项食材</view>
+      <view class="settle-total {{hasUnclear ? 'settle-total-warning' : ''}}">
+        <text class="settle-total-label">合计</text>
+        <text class="settle-total-value">{{hasUnclear ? '待复核' : '¥' + totalAmount}}</text>
+      </view>
+    </view>
+    <button class="settle-btn" bindtap="confirmStock">确认无误并入库</button>
+  </view>
+</view>

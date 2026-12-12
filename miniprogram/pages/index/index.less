@@ -1,0 +1,1127 @@
+/**index.less 首页样式：后厨数字中枢 + AI 识单 + 核对入库**/
+page {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  /* 页面底色透明，让最底层的全屏背景图透出来 */
+  background: transparent;
+}
+
+/* ===== 全屏背景图与柔和遮罩 ===== */
+/* 背景图用 image 组件固定铺满屏幕，z-index 设为负数沉到所有内容下方 */
+.page-bg {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -2;
+}
+
+/* 遮罩从顶部的微透明白渐变到尾部的接近实白，
+   既保留校园背景的氛围，又保证深色文字清晰不刺眼 */
+.page-bg-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(248, 250, 252, 0.82) 100%);
+  /* 遮罩只负责视觉，不拦截页面上的点击 */
+  pointer-events: none;
+}
+
+.scrollarea {
+  flex: 1;
+  overflow-y: hidden;
+  background: transparent;
+}
+
+/* 页面主体：左右各留 32rpx 内边距；
+   box-sizing: border-box 让 padding 算在宽度内，内容不会被撑出屏幕 */
+.page {
+  width: 100%;
+  padding: 24rpx 32rpx 80rpx;
+  box-sizing: border-box;
+  background: transparent;
+}
+
+/* 有悬浮结算栏时，给页面底部多留空间，最后一条记录不会被挡住 */
+.page-with-dock {
+  padding-bottom: 300rpx;
+}
+
+/* ===== 后厨数字中枢：深松绿渐变英雄卡 ===== */
+.hero-card {
+  position: relative;
+  overflow: hidden;
+  margin-top: 8rpx;
+  padding: 36rpx 30rpx 30rpx;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #0D4A3A 0%, #16654E 100%);
+  border-radius: 32rpx;
+  box-shadow: 0 24rpx 56rpx rgba(13, 74, 58, 0.35), inset 0 1rpx 0 rgba(255, 255, 255, 0.12);
+}
+
+/* 两团柔光：让纯渐变多一点纵深，不参与点击 */
+.hero-glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.hero-glow-a {
+  top: -180rpx;
+  right: -120rpx;
+  width: 420rpx;
+  height: 420rpx;
+  background: radial-gradient(circle, rgba(74, 222, 128, 0.35) 0%, rgba(74, 222, 128, 0) 68%);
+}
+
+.hero-glow-b {
+  bottom: -220rpx;
+  left: -140rpx;
+  width: 480rpx;
+  height: 480rpx;
+  background: radial-gradient(circle, rgba(45, 212, 191, 0.22) 0%, rgba(45, 212, 191, 0) 70%);
+}
+
+.hero-head {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.hero-head-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* 小标签：一个呼吸的绿点 + 后厨实时数据 */
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  font-size: 20rpx;
+  letter-spacing: 3rpx;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.hero-live-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 10rpx;
+  background: #4ADE80;
+  border-radius: 50%;
+  box-shadow: 0 0 0 6rpx rgba(74, 222, 128, 0.16);
+  animation: hero-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes hero-pulse {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.5;
+    transform: scale(0.8);
+  }
+}
+
+.hero-title {
+  margin-top: 14rpx;
+  font-size: 48rpx;
+  font-weight: 800;
+  letter-spacing: 2rpx;
+  color: #ffffff;
+}
+
+.hero-subtitle {
+  margin-top: 10rpx;
+  font-size: 24rpx;
+  letter-spacing: 1rpx;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* 右上角小徽标：一块玻璃底 + 厨师帽，平衡标题区的留白 */
+.hero-emblem {
+  flex-shrink: 0;
+  width: 88rpx;
+  height: 88rpx;
+  margin-left: 20rpx;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1rpx solid rgba(255, 255, 255, 0.22);
+  border-radius: 24rpx;
+  font-size: 44rpx;
+  line-height: 88rpx;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* ===== 三个实时统计小指标卡 ===== */
+.hero-stats {
+  position: relative;
+  display: flex;
+  margin-top: 32rpx;
+}
+
+.hero-stat {
+  flex: 1;
+  min-width: 0;
+  padding: 18rpx 14rpx;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1rpx solid rgba(255, 255, 255, 0.16);
+  border-radius: 18rpx;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.hero-stat + .hero-stat {
+  margin-left: 14rpx;
+}
+
+/* 金额位数比笔数多，给它多一点宽度 */
+.hero-stat-money {
+  flex: 1.35;
+}
+
+.hero-stat-label {
+  font-size: 20rpx;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+}
+
+.hero-stat-value {
+  margin-top: 10rpx;
+  font-size: 34rpx;
+  font-weight: 800;
+  line-height: 1.15;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero-stat-unit {
+  margin-left: 4rpx;
+  font-size: 20rpx;
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.hero-stat-yen {
+  margin-right: 2rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+/* 有库存告急时，第三个指标卡变成琥珀色提醒 */
+.hero-stat-alert {
+  background: rgba(251, 191, 36, 0.14);
+  border-color: rgba(251, 191, 36, 0.35);
+}
+
+.hero-stat-alert .hero-stat-label {
+  color: rgba(253, 230, 138, 0.85);
+}
+
+.hero-stat-alert .hero-stat-value {
+  color: #FDE68A;
+}
+
+/* ===== 主操作大胶囊 + 两个次级小按钮 ===== */
+.hero-actions {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  margin-top: 30rpx;
+}
+
+/* 主按钮：胶囊渐变 + 呼吸阴影，是页面唯一的第一视觉焦点 */
+.hero-primary {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 112rpx;
+  margin: 0;
+  padding: 0 22rpx;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #3EE08F 0%, #0FA968 100%);
+  border-radius: 56rpx;
+  color: #ffffff;
+  line-height: 1.2;
+  text-align: left;
+  animation: hero-breathe 3s ease-in-out infinite;
+}
+
+/* 去掉小程序 button 自带的灰色边框 */
+.hero-primary::after {
+  border: none;
+}
+
+@keyframes hero-breathe {
+  0%, 100% {
+    box-shadow: 0 12rpx 30rpx rgba(15, 169, 104, 0.34);
+    transform: translateY(0);
+  }
+  50% {
+    box-shadow: 0 18rpx 42rpx rgba(62, 224, 143, 0.48), 0 0 26rpx rgba(62, 224, 143, 0.30);
+    transform: translateY(-2rpx);
+  }
+}
+
+.hero-primary-icon {
+  flex-shrink: 0;
+  width: 56rpx;
+  height: 56rpx;
+  margin-right: 14rpx;
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 50%;
+  font-size: 30rpx;
+  line-height: 56rpx;
+  text-align: center;
+}
+
+.hero-primary-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hero-primary-title {
+  font-size: 27rpx;
+  font-weight: 800;
+  color: #ffffff;
+  white-space: nowrap;
+}
+
+.hero-primary-sub {
+  margin-top: 4rpx;
+  font-size: 19rpx;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: nowrap;
+}
+
+/* 次级按钮：玻璃底的小方块，和主按钮并排 */
+.hero-secondary {
+  flex-shrink: 0;
+  width: 124rpx;
+  height: 112rpx;
+  margin-left: 14rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1rpx solid rgba(255, 255, 255, 0.20);
+  border-radius: 26rpx;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.hero-secondary-icon {
+  font-size: 30rpx;
+  line-height: 1.2;
+}
+
+.hero-secondary-label {
+  margin-top: 6rpx;
+  font-size: 19rpx;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: nowrap;
+}
+
+/* ===== 单据缩略图 + AI 激光扫描 ===== */
+.receipt-card {
+  margin-top: 28rpx;
+  padding: 18rpx;
+  overflow: hidden;
+}
+
+.receipt-frame {
+  position: relative;
+  width: 100%;
+  height: 320rpx;
+  overflow: hidden;
+  background: #0B2A20;
+  border-radius: 18rpx;
+}
+
+.receipt-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* 上下暗角：保证图片上的扫描标签始终清晰 */
+.receipt-shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, rgba(6, 32, 24, 0.35) 0%, rgba(6, 32, 24, 0) 30%, rgba(6, 32, 24, 0) 65%, rgba(6, 32, 24, 0.55) 100%);
+  pointer-events: none;
+}
+
+/* 四角取景框：只保留朝内的两条边，像相机取景 */
+.scan-corner {
+  position: absolute;
+  width: 46rpx;
+  height: 46rpx;
+  border: 4rpx solid rgba(74, 222, 128, 0.88);
+  box-sizing: border-box;
+}
+
+.corner-tl {
+  top: 20rpx;
+  left: 20rpx;
+  border-right: none;
+  border-bottom: none;
+  border-top-left-radius: 12rpx;
+}
+
+.corner-tr {
+  top: 20rpx;
+  right: 20rpx;
+  border-left: none;
+  border-bottom: none;
+  border-top-right-radius: 12rpx;
+}
+
+.corner-bl {
+  bottom: 20rpx;
+  left: 20rpx;
+  border-right: none;
+  border-top: none;
+  border-bottom-left-radius: 12rpx;
+}
+
+.corner-br {
+  bottom: 20rpx;
+  right: 20rpx;
+  border-left: none;
+  border-top: none;
+  border-bottom-right-radius: 12rpx;
+}
+
+/* 绿色激光线：在缩略图上上下往复扫描 */
+.scan-line {
+  position: absolute;
+  left: 5%;
+  top: 6%;
+  width: 90%;
+  height: 4rpx;
+  border-radius: 4rpx;
+  background: linear-gradient(90deg, rgba(74, 222, 128, 0) 0%, #4ADE80 18%, #B9F6CA 50%, #4ADE80 82%, rgba(74, 222, 128, 0) 100%);
+  box-shadow: 0 0 18rpx 4rpx rgba(74, 222, 128, 0.65);
+  animation: scan-move 2.2s ease-in-out infinite alternate;
+}
+
+@keyframes scan-move {
+  0% {
+    top: 6%;
+    opacity: 0.25;
+  }
+  12% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    top: 92%;
+    opacity: 0.25;
+  }
+}
+
+/* 缩略图底部的状态标签 */
+.receipt-tag {
+  position: absolute;
+  left: 50%;
+  bottom: 20rpx;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 8rpx 20rpx;
+  background: rgba(9, 40, 30, 0.62);
+  border: 1rpx solid rgba(74, 222, 128, 0.35);
+  border-radius: 30rpx;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #B9F6CA;
+  white-space: nowrap;
+}
+
+.receipt-tag-dot {
+  width: 12rpx;
+  height: 12rpx;
+  margin-right: 8rpx;
+  background: #4ADE80;
+  border-radius: 50%;
+  animation: hero-pulse 1.4s ease-in-out infinite;
+}
+
+.receipt-tag-done {
+  color: #B9F6CA;
+  border-color: rgba(74, 222, 128, 0.45);
+}
+
+.receipt-tag-warn {
+  background: rgba(64, 15, 15, 0.62);
+  border-color: rgba(250, 81, 81, 0.5);
+  color: #FFD8D8;
+}
+
+/* ===== 识别中的三步状态指示器 + 秒表 ===== */
+.scan-panel {
+  padding: 24rpx 10rpx 6rpx;
+}
+
+.scan-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.scan-panel-title-row {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.scan-spinner {
+  width: 28rpx;
+  height: 28rpx;
+  margin-right: 12rpx;
+  border: 3rpx solid #D6E6DC;
+  border-top-color: #0FA968;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.scan-panel-title {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #123F31;
+}
+
+.scan-timer {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  padding: 6rpx 14rpx;
+  background: rgba(13, 74, 58, 0.07);
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #0D4A3A;
+  font-variant-numeric: tabular-nums;
+}
+
+.scan-steps {
+  display: flex;
+  align-items: flex-start;
+  margin-top: 24rpx;
+}
+
+.scan-step {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  opacity: 0.38;
+  transition: opacity 0.25s;
+}
+
+/* 当前步骤和已完成步骤都恢复不透明 */
+.scan-step-on {
+  opacity: 1;
+}
+
+.scan-step-dot {
+  width: 44rpx;
+  height: 44rpx;
+  background: #E8EFEA;
+  border-radius: 50%;
+  font-size: 20rpx;
+  font-weight: 700;
+  line-height: 44rpx;
+  color: #8A9A90;
+  text-align: center;
+  transition: all 0.25s;
+}
+
+.scan-step-on .scan-step-dot {
+  background: linear-gradient(135deg, #3EE08F 0%, #0FA968 100%);
+  color: #ffffff;
+  box-shadow: 0 6rpx 16rpx rgba(15, 169, 104, 0.28);
+}
+
+.scan-step-label {
+  margin-top: 10rpx;
+  font-size: 19rpx;
+  line-height: 1.35;
+  color: #5B6B62;
+  text-align: center;
+}
+
+.scan-step-on .scan-step-label {
+  color: #0D4A3A;
+  font-weight: 700;
+}
+
+/* 步骤之间的小连接线，完成后变成绿色 */
+.scan-step-track {
+  flex-shrink: 0;
+  width: 24rpx;
+  height: 3rpx;
+  margin-top: 21rpx;
+  background: #E2EAE5;
+  border-radius: 3rpx;
+}
+
+.scan-step-track-on {
+  background: linear-gradient(90deg, #3EE08F 0%, #0FA968 100%);
+}
+
+/* 识别结束后的来源说明 */
+.receipt-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18rpx 10rpx 4rpx;
+}
+
+.receipt-meta-main {
+  flex: 1;
+  min-width: 0;
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #3F5148;
+}
+
+.receipt-meta-sub {
+  flex-shrink: 0;
+  margin-left: 16rpx;
+  font-size: 22rpx;
+  font-weight: 600;
+  color: #0FA968;
+}
+
+/* ===== 空状态引导 ===== */
+.empty-card {
+  margin-top: 28rpx;
+  padding: 48rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.empty-icon {
+  font-size: 64rpx;
+}
+
+.empty-title {
+  margin-top: 16rpx;
+  font-size: 30rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.empty-desc {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  line-height: 1.6;
+  color: #8a94a3;
+  text-align: center;
+}
+
+/* 空状态里的补录入口：没有识别结果时也能直接手工建一行 */
+.empty-add-btn {
+  margin-top: 28rpx;
+  padding: 14rpx 36rpx;
+  background: rgba(7, 193, 96, 0.1);
+  border-radius: 28rpx;
+  font-size: 26rpx;
+  font-weight: 600;
+  color: #07c160;
+}
+
+/* ===== 核对清单 ===== */
+.result-section {
+  margin-top: 32rpx;
+}
+
+.result-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.result-title {
+  font-size: 34rpx;
+  font-weight: 800;
+  color: #14261F;
+}
+
+.result-count {
+  padding: 4rpx 16rpx;
+  background: rgba(13, 74, 58, 0.08);
+  border-radius: 20rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #0D4A3A;
+}
+
+.result-hint {
+  margin-top: 8rpx;
+  margin-bottom: 18rpx;
+  font-size: 22rpx;
+  color: #7A8A81;
+}
+
+/* ===== 食材卡片：第一行身份，第二行 数量 × 单价 = 小计 ===== */
+.ingredient-card {
+  position: relative;
+  margin-bottom: 18rpx;
+  padding: 24rpx 26rpx;
+  overflow: hidden;
+}
+
+/* 需人工复核的卡片整体描红：半透明浅红底 + 红描边 */
+.card-review {
+  border-color: rgba(250, 81, 81, 0.5);
+  background: rgba(255, 250, 250, 0.90);
+}
+
+/* 已入库的清单整体降一点对比度，和可编辑状态区分开 */
+.card-stocked {
+  opacity: 0.82;
+}
+
+.ing-top {
+  display: flex;
+  align-items: center;
+}
+
+/* 彩色品类徽章：颜色全部来自 index.ts 算好的 categoryClass */
+.cat-badge {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  padding: 6rpx 14rpx;
+  border-radius: 12rpx;
+  font-size: 19rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.cat-icon {
+  margin-right: 4rpx;
+  font-size: 19rpx;
+}
+
+.cat-veg {
+  background: rgba(34, 197, 94, 0.13);
+  color: #15803D;
+}
+
+.cat-meat {
+  background: rgba(239, 68, 68, 0.12);
+  color: #DC2626;
+}
+
+.cat-seasoning {
+  background: rgba(245, 158, 11, 0.16);
+  color: #B45309;
+}
+
+.cat-grain {
+  background: rgba(59, 130, 246, 0.12);
+  color: #1D4ED8;
+}
+
+.cat-dairy {
+  background: rgba(139, 92, 246, 0.12);
+  color: #6D28D9;
+}
+
+.cat-seafood {
+  background: rgba(6, 182, 212, 0.13);
+  color: #0E7490;
+}
+
+.cat-other {
+  background: rgba(100, 116, 139, 0.12);
+  color: #475569;
+}
+
+/* 食材名称输入框：去掉输入框的“盒子感”，看起来仍像卡片标题 */
+.name-input {
+  flex: 1;
+  min-width: 0;
+  height: 56rpx;
+  margin-left: 12rpx;
+  padding: 0 4rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #17251E;
+}
+
+.field-placeholder {
+  font-size: 26rpx;
+  font-weight: normal;
+  color: #A9B5AE;
+}
+
+/* 复核标签：红色“需复核” / 绿色“已复核” */
+.review-chip {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 4rpx 12rpx;
+  background: rgba(250, 81, 81, 0.10);
+  border: 1rpx solid rgba(250, 81, 81, 0.28);
+  border-radius: 999rpx;
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #DC2626;
+  white-space: nowrap;
+}
+
+.review-chip-done {
+  background: rgba(34, 197, 94, 0.10);
+  border-color: rgba(34, 197, 94, 0.28);
+  color: #15803D;
+}
+
+/* 右上角删除按钮：低调的灰色圆点，删除前仍会弹窗确认 */
+.delete-btn {
+  flex-shrink: 0;
+  width: 44rpx;
+  height: 44rpx;
+  margin-left: 10rpx;
+  background: rgba(15, 23, 42, 0.06);
+  border-radius: 50%;
+  font-size: 30rpx;
+  line-height: 42rpx;
+  color: #8A9990;
+  text-align: center;
+}
+
+/* 第二行的计算区：数量和单价是独立小格子，小计用深绿加粗 */
+.ing-calc {
+  display: flex;
+  align-items: center;
+  margin-top: 20rpx;
+  padding-top: 18rpx;
+  border-top: 1rpx dashed rgba(15, 23, 42, 0.09);
+}
+
+.calc-field {
+  flex-shrink: 0;
+  flex-basis: 150rpx;
+  /* 输入框自带最小内容宽度，必须显式允许收缩，否则整行会被撑出卡片 */
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 72rpx;
+  padding: 0 12rpx;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1rpx solid rgba(15, 23, 42, 0.08);
+  border-radius: 14rpx;
+}
+
+.calc-field-price {
+  flex-basis: 176rpx;
+}
+
+.calc-input {
+  flex: 1;
+  min-width: 0;
+  height: 72rpx;
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #17251E;
+  text-align: center;
+}
+
+/* 单价还没补全时，输入框文字保持红色提醒 */
+.calc-input-warning {
+  color: #DC2626;
+}
+
+.calc-suffix {
+  flex-shrink: 0;
+  margin-left: 4rpx;
+  font-size: 22rpx;
+  color: #7A8A81;
+}
+
+.calc-prefix {
+  flex-shrink: 0;
+  margin-right: 2rpx;
+  font-size: 22rpx;
+  color: #7A8A81;
+}
+
+.calc-op {
+  flex-shrink: 0;
+  width: 34rpx;
+  font-size: 24rpx;
+  color: #9AA8A0;
+  text-align: center;
+}
+
+.calc-total {
+  flex: 1;
+  min-width: 0;
+  font-size: 32rpx;
+  font-weight: 800;
+  color: #0D4A3A;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.calc-total-warning {
+  font-size: 24rpx;
+  color: #DC2626;
+}
+
+.calc-placeholder {
+  font-size: 22rpx;
+  font-weight: normal;
+  color: #A9B5AE;
+}
+
+.calc-placeholder-warning {
+  font-size: 22rpx;
+  font-weight: normal;
+  color: #E57373;
+}
+
+/* 复核说明：比大块提示条更轻，不打断卡片的两行节奏 */
+.ing-note {
+  margin-top: 14rpx;
+  font-size: 21rpx;
+  color: #DC2626;
+}
+
+/* ===== 列表底部「+ 手动补录一条」 ===== */
+.add-btn {
+  margin-top: 6rpx;
+  margin-bottom: 20rpx;
+  padding: 24rpx 0;
+  background: rgba(7, 193, 96, 0.06);
+  border: 2rpx dashed rgba(7, 193, 96, 0.5);
+  border-radius: 16rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #07c160;
+  text-align: center;
+}
+
+/* 入库完成后的状态提示（替代悬浮按钮，避免重复提交） */
+.stocked-tip {
+  margin-top: 8rpx;
+  padding: 24rpx;
+  box-sizing: border-box;
+  background: rgba(7, 193, 96, 0.1);
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #07c160;
+  text-align: center;
+}
+
+/* 模拟数据说明小字 */
+.mock-note {
+  margin-top: 20rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #8a94a3;
+}
+
+/* ===== 库存栏里的「校准」小按钮（只在首页出现） ===== */
+.stock-amount-line {
+  display: flex;
+  align-items: center;
+}
+
+.stock-calibrate {
+  flex-shrink: 0;
+  margin-left: 12rpx;
+  padding: 4rpx 14rpx;
+  background: rgba(7, 193, 96, 0.12);
+  border-radius: 20rpx;
+  font-size: 20rpx;
+  font-weight: 600;
+  line-height: 1.4;
+  color: #07c160;
+}
+
+/* ===== 最近入库记录 ===== */
+.history-section {
+  margin-top: 48rpx;
+}
+
+.history-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+.history-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #1a1a1a;
+}
+
+/* 小号的“清空记录”按钮，方便演示测试 */
+.history-clear-btn {
+  padding: 8rpx 20rpx;
+  background: rgba(250, 81, 81, 0.08);
+  border-radius: 24rpx;
+  font-size: 24rpx;
+  color: #fa5151;
+}
+
+/* 没有记录时的空状态提示 */
+.history-empty {
+  padding: 36rpx 0;
+  font-size: 26rpx;
+  color: #8a94a3;
+  text-align: center;
+}
+
+.history-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16rpx;
+  padding: 24rpx 28rpx;
+}
+
+.history-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.history-time {
+  font-size: 28rpx;
+  color: #333;
+}
+
+.history-count {
+  margin-top: 6rpx;
+  font-size: 24rpx;
+  color: #999;
+}
+
+.history-amount {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #07c160;
+}
+
+/* ===== 底部悬浮结算栏 ===== */
+/* 半透明玻璃底，固定在页面底部（原生 tabBar 之上） */
+.settle-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 60;
+  padding: 16rpx 24rpx 18rpx;
+  box-sizing: border-box;
+  background: rgba(255, 255, 255, 0.82);
+  border-top: 1rpx solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 -16rpx 48rpx rgba(15, 23, 42, 0.12);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.settle-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settle-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.settle-count {
+  font-size: 21rpx;
+  color: #6B7A72;
+}
+
+.settle-count-num {
+  font-weight: 800;
+  color: #0D4A3A;
+}
+
+.settle-total {
+  display: flex;
+  align-items: baseline;
+  margin-top: 2rpx;
+}
+
+.settle-total-label {
+  margin-right: 10rpx;
+  font-size: 21rpx;
+  color: #7A8A81;
+}
+
+.settle-total-value {
+  font-size: 44rpx;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #0D4A3A;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 还有待复核项时，把大号金额换成红色提示 */
+.settle-total-warning .settle-total-value {
+  font-size: 32rpx;
+  color: #DC2626;
+}
+
+.settle-btn {
+  flex-shrink: 0;
+  height: 92rpx;
+  margin: 0 0 0 20rpx;
+  padding: 0 34rpx;
+  box-sizing: border-box;
+  background: linear-gradient(135deg, #3EE08F 0%, #0FA968 100%);
+  border-radius: 46rpx;
+  color: #ffffff;
+  font-size: 28rpx;
+  font-weight: 800;
+  line-height: 92rpx;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 10rpx 26rpx rgba(15, 169, 104, 0.36);
+}
+
+.settle-btn::after {
+  border: none;
+}

@@ -1,0 +1,159 @@
+<!--dashboard.wxml 经营看板：采购支出、库存健康与今日运营日报-->
+<!-- 全屏背景图：与前两个页面共用同一张校园图，image 组件垫在最底层 -->
+<image class="page-bg" src="/images/bg.jpg" mode="aspectFill"></image>
+<view class="page-bg-mask"></view>
+<navigation-bar title="后厨经营看板" back="{{false}}" color="black" background="transparent"></navigation-bar>
+
+<scroll-view class="scrollarea" scroll-y type="list">
+  <view class="page">
+
+    <!-- 顶部标题 -->
+    <view class="header">
+      <view class="header-eyebrow">KITCHEN BUSINESS · DAILY INSIGHTS</view>
+      <view class="header-title">后厨经营看板</view>
+      <view class="header-desc">采购支出 · 库存健康 · 今日运营日报</view>
+      <view class="dash-meta">
+        <text class="dash-date">{{todayText}}</text>
+        <view class="dash-live"><view class="dash-live-dot"></view>本地数据实时汇总</view>
+      </view>
+    </view>
+
+    <!-- ===== 2×2 核心经营指标 ===== -->
+    <view class="metric-grid">
+      <view class="metric-card glass-card">
+        <view class="metric-top">
+          <view class="metric-icon metric-icon-green">💰</view>
+          <text class="metric-label">累计采购总金额</text>
+        </view>
+        <view class="metric-value metric-value-green"><text class="metric-yen">¥</text>{{totalPurchaseText}}</view>
+        <view class="metric-sub">今日 ¥{{todayPurchaseText}} · {{todayStockInCount}} 单</view>
+      </view>
+
+      <view class="metric-card glass-card">
+        <view class="metric-top">
+          <view class="metric-icon metric-icon-blue">🧾</view>
+          <text class="metric-label">累计入库单据数</text>
+        </view>
+        <view class="metric-value metric-value-blue">{{stockInCount}}<text class="metric-unit">单</text></view>
+        <view class="metric-sub">AI 识图自动录入累计</view>
+      </view>
+
+      <view class="metric-card glass-card">
+        <view class="metric-top">
+          <view class="metric-icon metric-icon-amber">🍳</view>
+          <text class="metric-label">炒菜机累计出锅</text>
+        </view>
+        <view class="metric-value metric-value-amber">{{cookedPortions}}<text class="metric-unit">份</text></view>
+        <view class="metric-sub">今日出锅 {{todayCookedCount}} 份</view>
+      </view>
+
+      <view class="metric-card glass-card">
+        <view class="metric-top">
+          <view class="metric-icon metric-icon-violet">⚡</view>
+          <text class="metric-label">AI 录入节省工时</text>
+        </view>
+        <view class="metric-value metric-value-violet">{{savedTimeValue}}<text class="metric-unit">{{savedTimeUnit}}</text></view>
+        <view class="metric-sub">按每单节省 3 分钟折算</view>
+      </view>
+    </view>
+
+    <!-- ===== 今日采购品类支出占比 ===== -->
+    <view class="chart-card glass-card">
+      <view class="card-head">
+        <view class="card-head-text">
+          <view class="card-title">今日采购品类支出占比</view>
+          <view class="card-subtitle">按今日入库单的食材品类自动汇总</view>
+        </view>
+        <view class="card-total">¥{{todayPurchaseTotalText}}</view>
+      </view>
+
+      <!-- 分段彩色横向堆叠条：每段宽度就是该品类占比 -->
+      <view class="stack-bar {{hasTodayPurchase ? '' : 'stack-bar-empty'}}">
+        <block wx:for="{{purchaseCategories}}" wx:key="name">
+          <view wx:if="{{item.percent > 0}}" class="stack-seg {{item.className}}" style="width: {{item.percent}}%;"></view>
+        </block>
+      </view>
+      <view wx:if="{{!hasTodayPurchase}}" class="chart-empty">今日暂无采购记录，完成一次入库后这里会自动生成占比</view>
+
+      <view class="legend">
+        <view class="legend-item" wx:for="{{purchaseCategories}}" wx:key="name">
+          <view class="legend-dot {{item.className}}"></view>
+          <view class="legend-text">
+            <view class="legend-name">{{item.name}}</view>
+            <view class="legend-value">¥{{item.amountText}} · {{item.percentText}}%</view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 库存健康度与消耗排行 ===== -->
+    <view class="chart-card glass-card">
+      <view class="card-head">
+        <view class="card-head-text">
+          <view class="card-title">当前库存健康度与消耗排行</view>
+          <view class="card-subtitle">按余量 / 安全线从低到高排序，缺货项自动标红</view>
+        </view>
+        <view class="health-summary {{lowStockCount > 0 ? 'health-summary-low' : ''}}">{{lowStockCount > 0 ? lowStockCount + ' 项缺货' : '全部充足'}}</view>
+      </view>
+
+      <view class="health-list">
+        <view class="health-item {{item.low ? 'health-item-low' : ''}}" wx:for="{{healthItems}}" wx:key="name">
+          <view class="health-rank">{{index + 1}}</view>
+          <view class="health-main">
+            <view class="health-row">
+              <view class="health-name-wrap">
+                <text class="health-name">{{item.name}}</text>
+                <text wx:if="{{item.low}}" class="health-low-tag">缺货</text>
+              </view>
+              <text class="health-state {{item.stateClass}}">{{item.stateText}}</text>
+            </view>
+            <!-- 进度条以安全线为 100% 基准，余量越低越靠前 -->
+            <view class="health-track">
+              <view class="health-fill {{item.fillClass}}" style="width: {{item.percent}}%;"></view>
+            </view>
+            <view class="health-meta">
+              <text class="health-amount">余量 {{item.amount}}{{item.unit}}</text>
+              <text class="health-safe">安全线 {{item.safeStock}}{{item.unit}}</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- ===== 一键生成今日后厨日报 ===== -->
+    <view class="report-section">
+      <button class="report-btn" bindtap="generateDailyReport">📋 生成并复制今日后厨日报</button>
+      <view class="report-note">自动汇总今日采购、库存余量、缺货建议和炒菜机运行次数，生成后自动复制到剪贴板</view>
+    </view>
+
+    <!-- 微信原生反馈入口：用户反馈会自动携带最近的运行日志 -->
+    <view class="feedback-wrap">
+      <button open-type="feedback" class="feedback-btn">反馈问题 / 上报日志</button>
+    </view>
+
+  </view>
+</scroll-view>
+
+<!-- ===== 日报纯文本预览弹窗 ===== -->
+<view wx:if="{{reportOpen}}" class="report-mask">
+  <!-- 只拦截弹窗背后的手势，弹窗内部的 scroll-view 仍可正常滚动 -->
+  <view class="report-backdrop" catchtouchmove="preventMove"></view>
+  <view class="report-dialog">
+    <view class="report-head">
+      <view class="report-head-text">
+        <view class="report-title">今日后厨运营日报</view>
+        <view class="report-subtitle">{{todayText}} · 已生成纯文本，自动复制到剪贴板</view>
+      </view>
+      <view class="report-close" bindtap="closeReport">×</view>
+    </view>
+
+    <scroll-view class="report-scroll" scroll-y>
+      <text class="report-text" space="nbsp">{{reportText}}</text>
+    </scroll-view>
+
+    <view class="report-actions">
+      <button class="report-copy-btn" bindtap="copyReport">再次复制</button>
+      <button class="report-close-btn" bindtap="closeReport">关闭</button>
+    </view>
+  </view>
+</view>
